@@ -3,7 +3,7 @@
 **Status:** R4 specification  
 **Database:** Room, schema version 1 for the new RAIN data model  
 **Preferences:** DataStore  
-**Migration status:** Existing installed-app database must be inspected before the first compatible update; no destructive migration is approved.
+**Migration status:** New RAIN installation; no prior RAIN database exists. Create schema version 1 on first launch; no legacy migration is required.
 
 ## 1. Ownership
 
@@ -77,11 +77,10 @@ If an extractor URL expires, re-resolve the source and validate that the selecte
 - Notifications: playback/download/source notification toggles.
 - Appearance: theme, accent and language.
 
-## 7. Migration and update compatibility
+## 7. Initial database and future migration policy
 
-1. Before implementation, inspect the currently installed RAIN application database, SharedPreferences, files directory and package identity. Do not assume the research prototype schema is the installed app schema.
-2. Keep existing applicationId and signing identity unchanged.
-3. Use additive Room migrations. No destructive fallback is allowed for user data.
-4. If legacy data cannot be mapped safely, preserve the original data and provide an explicit import/migration path; never silently clear it.
-5. Test upgrade installation over the installed base without uninstall or clear-data.
-6. Verify migration on a copied device dataset before any release candidate.
+1. RAIN is a greenfield application. No prior RAIN installation, Room database, SharedPreferences, files directory or signing identity exists to inspect or migrate.
+2. Create Room schema version 1 for a clean first installation and test initial database creation, persistence and process-restart recovery.
+3. Use explicit, additive Room migrations for future RAIN updates. No destructive fallback is allowed for user data.
+4. If a future schema change cannot map existing RAIN data safely, preserve the original data and provide an explicit recovery/import path; never silently clear it.
+5. Test future migrations against generated copies of RAIN-created datasets before any release candidate.
