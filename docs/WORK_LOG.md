@@ -657,3 +657,13 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - First CI attempt `53154950800` built the app and ran unit tests, but `:core:check` failed at configuration-cache storage because the custom Gradle task action captured Gradle script references.
 - Removed that custom task rather than disabling the configuration cache. Replaced it with `CoreDependencyBoundaryTest`, a JUnit test run by the standard `:core:check` lifecycle. This keeps the pure Kotlin module simple and makes the boundary rule testable without a custom Gradle task.
 - CI must rerun against the latest `main` commit; the failed attempt is not acceptance evidence.
+
+
+## 37. WO-02 — diagnose navigation instrumentation compile failure (2027-01-01, Asia/Bangkok)
+
+- CI run 53155332911 completed with failure on commit c0c9e48f1af34f06d5759e0b4e234a8ab6f84f55.
+- Verified from job steps/logs: Gradle wrapper verification, debug build, app/core unit tests, merged-manifest monetization scan and runtime dependency scan passed. Android API 36 emulator booted; clean install succeeded; MainActivity launch and process detection succeeded; APK metadata checks passed.
+- The only reported failure was `:app:compileDebugAndroidTestKotlin`: `RainNavigationTest.kt` could not resolve the explicit import `androidx.compose.ui.test.assertExists`. The test uses `SemanticsNodeInteraction.assertExists()` as an assertion member; the standalone import was unnecessary.
+- Removed only that redundant import in commit 0a476b25522ece62b0de07638dd445ef4709a668 on `main`. No production app behavior or dependencies changed.
+- Updated `docs/WORK_ORDERS.md` to record the exact failed gate and correction.
+- A fresh CI run must verify Android instrumentation compilation and execute the navigation assertions. WO-02 remains In Progress until all acceptance criteria pass. No official APK/release was created or published.
