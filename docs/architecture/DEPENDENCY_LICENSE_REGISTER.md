@@ -1,6 +1,6 @@
 # RAIN Dependency and License Decision Register
 
-**Status:** R4 candidate register; no dependency has been added to a build yet.  
+**Status:** WO-01 initial dependency set is pinned in the version catalog and included in the app/core build; exact resolution, compilation and license audit remain subject to CI and R5 verification.  
 **Policy:** Verify exact artifact, version, transitive dependencies, license, notices, ABI and maintenance status before adding it to Gradle.
 
 ## 1. Approved architectural candidates (version selection deferred)
@@ -88,7 +88,8 @@ Official references:
 - Media3 1.11.1: https://developer.android.com/jetpack/androidx/releases/media3
 - DataStore 1.3.0: https://developer.android.com/jetpack/androidx/releases/datastore
 - WebKit 1.15.0: https://developer.android.com/jetpack/androidx/releases/webkit (1.15.0 raises minSdk to 23; 1.16.0 raises it to 24)
-- Activity 1.13.0 / Lifecycle 2.11.0 / Navigation 2.10.2: the respective AndroidX release pages.
+- Activity 1.13.0 / Lifecycle 2.10.0 / Navigation 2.9.8: the respective AndroidX release pages.
+- Kotlin metadata JVM 2.5.0: https://kotlinlang.org/docs/metadata-jvm.html; Hilt KSP compatibility rationale: https://github.com/google/dagger/issues/5415.
 
 If any version fails dependency resolution or introduces an incompatible transitive dependency, adjust only that dependency with a recorded reason and update the version catalog and this register together.
 
@@ -109,3 +110,12 @@ CI run `53125514237` passed Gradle setup, Wrapper generation and checksum verifi
 - CI run 53126527896 failed at `:app:hiltJavaCompileDebug` because the processor's `kotlin-metadata-jvm` reader only accepted metadata through 2.4.0 while Kotlin 2.5.0 emits metadata 2.5.0.
 - Apply the documented KSP-scoped compatibility fix: add `org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0` to the same `ksp` configuration as `hilt-compiler`. Do not globally force dependency resolution or downgrade Kotlin solely to hide the processor mismatch.
 - Reference: Dagger issue #5415, Kotlin 2.5.0 support and maintainer workaround: https://github.com/google/dagger/issues/5415.
+
+
+## 9. Kotlin metadata JVM processor dependency
+
+| Artifact | Version | Configuration | Purpose / license |
+|---|---:|---|---|
+| org.jetbrains.kotlin:kotlin-metadata-jvm | 2.5.0 | KSP processor path | Lets Hilt's annotation processor read metadata emitted by Kotlin 2.5.0; Kotlin project artifact under Kotlin license; include in dependency/SBOM audit. |
+
+CI validation is pending; the pinned dependency is not declared fully verified until `:app:assembleDebug`, unit tests and dependency checks pass.
