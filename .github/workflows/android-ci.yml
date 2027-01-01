@@ -62,9 +62,6 @@ jobs:
       - name: Verify Gradle
         run: gradle --version
 
-      - name: Build debug and run unit tests
-        run: gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest :core:test
-
       - name: Generate verified Gradle Wrapper files
         run: |
           gradle --no-daemon wrapper --gradle-version 9.6.1 --distribution-type bin
@@ -81,3 +78,6 @@ jobs:
             gradle/wrapper/gradle-wrapper.jar
             gradle/wrapper/gradle-wrapper.properties
           if-no-files-found: error
+
+      - name: Build debug and run unit tests
+        run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :core:test
