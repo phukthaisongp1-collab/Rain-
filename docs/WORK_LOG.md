@@ -189,3 +189,23 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - **Current status:** R1 static-source analysis complete; R2 in progress. R3–R5 not started.
 - **Next actions:** Trace player service/media session and SABR data path; map database and settings persistence; identify network endpoints and analytics; audit all app-owned VIP/ad references and remove/omit paths in RAIN; determine extractor upstream/license; finish R2 findings and acceptance limitations.
 - **Handoff:** Continue from R2 report Sections 11–17. Preserve archive read-only status and do not reuse Kju extractor or monetization code without license/provenance clearance.
+
+
+## 15. Work Session Record — R2 Static Analysis Closed; R3 Started — 2027-01-01 (Asia/Bangkok)
+
+- **Owner instruction:** Finish R1 and continue to R2 without waiting for additional prompts. R1 and R2 static-source analysis checkpoints have now been completed and R3 was started immediately.
+- **R2 additional source tracing:** Inspected `SearchFragment.N1(String)` and its async extractor search call, `p057eb.g` service lookup, `p057eb.m` service registry, service implementation classes, `VideoDetailFragment.L1/G1/U1`, `DownloadDialog.a1`, `PlayerService` lifecycle, `StoredFileHelper`, `DownloadManagerService`, and `AppDatabase_Impl`.
+- **Service registry evidence:** Source registry includes YouTube, PeerTube, and app feed/content service families: trending/news, subscriptions, history, music, games, films, channel subscriptions, liked, watch later, library, notifications, shorts, music full, new releases and charts. Registry IDs and concrete decompiled class names are in the R2 report.
+- **Download evidence:** DownloadDialog selects separate video/audio/subtitle tracks; checks storage permission; handles video-only/audio pairing, delivery compatibility, TTML subtitle output, and SABR-specific download support.
+- **Playback evidence:** PlayerService initializes the playback controller, accepts queue key and player type intent extras, handles media-button intents, releases controller on destroy, and responds to task removal. It imports ExoPlayer and Kju extractor types.
+- **Persistence evidence:** Room schema version 4 includes subscriptions, search_history, streams, stream_history, stream_state, playlists, playlist_stream_join, remote_playlists, feed, feed_group, feed_group_subscription_join, and feed_last_updated.
+- **R2 report updates:** Added service implementation map, exact search routing, download track selection, player lifecycle, Room schema, and explicit R2 static-analysis completion boundary.
+- **R2 report commits:** Additional analysis commits `660a47877e91666fe18c5d6fb19f12f0677e88a9`, `8edbedbfb95c4bf6feff7fb694f1a8bbf9cd868f`, `f0cbc181c445075c109a9d8a64a70ebbb6ee18c0`; final R2 closure commit `8ce10eebc5d65f91d59a89d7683eb28e2d80c840`.
+- **R2 limitations:** No live service calls, build, install, playback, download, network capture, or device test. Kju upstream/license, endpoint freshness, complete media session/audio focus behavior, and complete telemetry/account review remain unverified. The report does not claim these have passed.
+- **R3 started:** Created `docs/research/R3_CAPABILITY_PARITY_MATRIX.md` with the combined feature matrix, provisional integration directions, exclusions, evidence gaps, and R3 completion gate.
+- **R3 matrix commit:** `9d369384780b871490626e229a2e1ad9ed33d867`.
+- **Plan status update:** `docs/DEVELOPMENT_PLAN.md` now records R1 and R2 as Complete (static-source analysis; runtime behavior not tested), R3 as In progress, and links all three research documents.
+- **Plan commit:** `6aff853002123c7a6afca200436cac27c3615563`.
+- **Current status:** R1 static-source analysis complete; R2 static-source analysis complete; R3 in progress; R4 and R5 not started. No app implementation or prototype code reuse has begun.
+- **Next actions:** Normalize manifests and dependency provenance across both archives; map all first-party feature groups to the parity matrix; assess Kju extractor and player/download dependency licensing; decide shared browser-detection/extractor/download/player contracts; define persistence and acceptance criteria for R4.
+- **Handoff:** Read DEVELOPMENT_PLAN.md, R1 report, R2 report, R3 matrix, and this work log. Keep runtime unknowns explicit and do not reuse decompiled code without provenance/license review.
