@@ -20,7 +20,7 @@
 
 | Work order | Status | Evidence / remaining gate |
 |---|---|---|
-| WO-01 | In progress | Build, App/Core unit tests, merged-manifest and runtime dependency exclusion scans passed in CI run 53133369542; API 36 emulator boot, clean install, app launch and process-alive check also passed. Metadata assertion failed because dumpsys output differed from the assumed regex; workflow now checks APK badging with Build Tools 36.0.0 aapt and uses non-blocking activity launch (commit 57daf87c9fb98db3c14ba5360a305ebbd2f5107f). Awaiting CI rerun; wrapper JAR commit and clean-checkout verification remain pending. |
+| WO-01 | In progress | CI run 53135349648 passed build/tests and both monetization exclusion scans, then installed the APK and started MainActivity; no app PID was detected after the fixed 3-second wait. No crash cause established. Workflow now polls up to 60 seconds and captures full Activity state/unfiltered logcat if absent (commit 3140f8c96974467587782ddc1fd1e4cce02bcaa1). Awaiting diagnostic rerun; wrapper JAR commit and clean-checkout verification remain pending. |
 | WO-02 | In progress | Core result/error types, SafeUrl, shared models, contracts, download state machine and unit tests added. CI compile/test result pending. |
 | WO-03 | Not started | Browser implementation |
 | WO-04 | Not started | Provider/extractor adapters |
