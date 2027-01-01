@@ -266,3 +266,40 @@ The R2 feature model now has a clearer end-to-end flow:
 5. **Adaptive delivery:** SABR/UMP classes provide a specialized segment/session pipeline for supported adaptive streams.
 
 This is source-level architecture evidence only. Runtime compatibility and current endpoint behavior remain unverified.
+
+
+## 15. Service implementation class mapping
+
+The service registry's concrete source classes include:
+
+| Registry item | Decompiled class | Source comment / role |
+|---|---|---|
+| YouTube main service | `Bb.C0516g` | `KiwiService` |
+| Trending | `Bb.G` | `TrendsNewsService` |
+| Subscriptions | `Bb.y` | `SubsService` |
+| History | `Bb.C0514e` | `HistoryService` |
+| Music | `Bb.q` | `MusicService` |
+| Games | `Bb.C` | `TrendsGamesService` |
+| Channel subscriptions | `Bb.C0512c` | `ChannelsSubsService` |
+| Watch later | `Bb.u` | `SeeLaterService` |
+| Liked | `Bb.k` | `LikedService` |
+| Shorts | `Bb.w` | `ShortsService` |
+| Library | `Bb.i` | `LibraryService` |
+| Notifications | `Bb.s` | `NotificationService` |
+| Films | `Bb.A` | `TrendsFilmsService` |
+| Music full | `Bb.q` and derived service classes | Music service family |
+| Music new release | `Bb.o` | `MusicNewReleaseService` |
+
+The class names above are decompiler symbols; the embedded “compiled from” comments provide the semantic source names. Some services share a base implementation and must be reviewed before assuming independent backend support. PeerTube is registered separately as service ID 55, but its complete class mapping and runtime support still need verification.
+
+## 16. Detailed download selection evidence
+
+Direct inspection of `DownloadDialog.a1(StoredFileHelper)` confirms distinct output modes for video, audio, and subtitles. It selects stream objects by the user's selected track indices, checks storage permission, validates compatible primary/secondary stream delivery methods, and handles video-only stream pairing with an audio stream. It also detects SABR download metadata and checks whether SABR download support remains enabled. Subtitle output has a distinct path, including TTML handling.
+
+This is stronger evidence than a generic “download dialog exists”: the prototype models separate video/audio/subtitle track choices and compatibility checks. RAIN's acceptance criteria should preserve these workflows where legally and technically feasible, with a unified queue and SAF-backed file output.
+
+## 17. Extractor provenance and remaining license blocker
+
+The decompiled service class comments identify this as a Kju extractor implementation (`KiwiService`, `KiwiStreamExtractor`) but do not identify an authoritative upstream repository URL, exact source version, or license for the modified extractor. The archive's `META-INF/COPYRIGHT` is an RxJava Apache-2.0 notice and `META-INF/README.md` describes jsoup under MIT; neither establishes the license of the Kju extractor itself.
+
+**Reuse decision:** Do not copy or redistribute the decompiled extractor source into RAIN until its origin, exact version, license, and modifications are independently verified. Treat it as behavioral research only for now.
