@@ -54,7 +54,7 @@ Important continuity note: these archives are Library assets, not yet confirmed 
 | R2 | Analyze GreenTuber-Research archive and trace its source/runtime behavior | Complete (static-source analysis; runtime not tested) |
 | R3 | Compare prototypes; produce integration mapping, capability-parity matrix, dependency conflicts, and risks | Complete (static-source comparison; runtime and license clearance not tested) |
 | R4 | Define RAIN architecture, interfaces, implementation specifications, and acceptance criteria | Complete (architecture/specification baseline; no implementation/build performed) |
-| R5 | Implement and verify the unified application | In progress (WO-01 scaffold; CI pending) |
+| R5 | Implement and verify the unified application | In progress (WO-01 complete; WO-02 next) |
 
 The detailed roadmap and phase gates are in DEVELOPMENT_PLAN.md. R3 evidence is in the parity matrix; R4 architecture, contracts, data model, security model, dependency register, exit checklist and R5 work orders are linked from the latest appended work-log entry.
 ## 7. Mandatory Work-Recording Protocol
@@ -574,3 +574,35 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - The CI log confirms successful creation and push of commit b668d88057fbd3b8bcaa277fee119f087ce0c3d2 to main, adding gradlew, gradlew.bat, gradle/wrapper/gradle-wrapper.jar and gradle-wrapper.properties. The wrapper JAR checksum was verified against the pinned SHA-256 before commit.
 - This run verified the wrapper after generation in the same job; it does not yet prove a fresh checkout can use the already-committed wrapper without generation. Added workflow_dispatch so a follow-up run can explicitly verify the clean-checkout path. WO-01 remains In Progress until that run succeeds.
 - No official APK/release was created or published. No application feature source or release signing configuration was changed.
+
+
+## 35. WO-01 acceptance closed after clean-checkout verification (2027-01-01, Asia/Bangkok)
+
+**Starting state and scope**
+- Branch: `main`; starting commit: `126d21ba27ed0518839861e353115fd0cf247fe3`.
+- Objective: verify the committed Gradle Wrapper from a fresh checkout and close WO-01 only if every WO-01 acceptance criterion passes.
+
+**Verification evidence**
+- GitHub Actions run `53143155090` completed with conclusion `success` for commit `126d21ba27ed0518839861e353115fd0cf247fe3`.
+- Checkout log shows a fresh repository initialization and checkout of that exact commit.
+- The steps `Set up Gradle 9.6.1`, `Verify Gradle generator`, `Generate verified Gradle Wrapper files` and `Commit verified Gradle Wrapper to main` were skipped because the committed wrapper was already present. `Verify committed Gradle Wrapper` passed; the pinned wrapper JAR SHA-256 matched and `./gradlew --no-daemon --version` ran Gradle 9.6.1.
+- `:app:assembleDebug`, `:app:testDebugUnitTest` and `:core:test` passed.
+- Merged-manifest monetization exclusion scan and `debugRuntimeClasspath` monetization SDK exclusion scan passed.
+- A clean Android API 36 emulator confirmed the app was not preinstalled, installed the debug APK successfully, launched `com.rain.browser/.MainActivity`, and detected the app process.
+- APK metadata checks passed: application ID `com.rain.browser`, versionCode `1`, versionName `1.0.0`, minSdk `23`, targetSdk `36`.
+
+**Changes**
+- Updated `docs/WORK_ORDERS.md`: WO-01 marked Complete with run and commit evidence; WO-02 remains In progress and is now unblocked by its prerequisite.
+- Updated the R5 roadmap status above to record WO-01 complete and WO-02 next.
+- No app feature code, application identity, SDK baseline, signing configuration or release workflow was changed in this closeout.
+- No official APK or release was created or published.
+
+**Limitations / separate gates**
+- The automated monetization scans are targeted checks, not a complete dependency SBOM or license/provenance audit. Those remain part of WO-09.
+- This acceptance proves a clean first install and first launch on the API 36 CI emulator; it does not claim device-matrix or end-to-end feature parity.
+
+**Status and handoff**
+- WO-01: Complete.
+- WO-02: In progress; inspect its complete specification and current Core/app source, then implement composition-root DI bindings, navigation shell and contract coverage. Keep feature implementations out of Core and bind concrete implementations only in the app composition root.
+- CI evidence: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53143155090
+- Acceptance commit being recorded in this entry follows the WO-01 closeout documentation commit on `main`.
