@@ -17,7 +17,7 @@ The architecture must:
 5. Use scoped storage and SAF, least-privilege permissions, safe WebView configuration and explicit source-session boundaries.
 6. Run entirely on the Android device. Sites connect directly to their normal destination services; RAIN does not require a RAIN backend/server.
 7. Keep every RAIN feature free. No ads, VIP/Premium, paid RAIN membership, billing, IAP, payments, credits, ad attribution or paid feature locks.
-8. Preserve the existing RAIN application identity and signing configuration.
+8. Establish and retain the new RAIN application identity; create RAIN-owned signing credentials for release when explicitly approved.
 
 Static-source evidence is not runtime proof. Every external provider, native dependency and background workflow must pass implementation acceptance tests before being marked complete.
 
@@ -234,17 +234,17 @@ Room owns structured records; DataStore owns small settings. Suggested initial e
 | DownloadTask | taskId, origin, source metadata, destination URI, state, bytes, timestamps | Keep completed task history until user clears; never persist secrets |
 | CacheEntry | cacheKey, file, size, lastAccess, expiresAt | Expire temporary cache; default 24 hours |
 
-Database migrations must be explicit and tested. Never delete or reinterpret existing user data during schema migration. For the first compatible update, verify the installed app's existing database/files before choosing migration or import behavior.
+Database migrations must be explicit and tested. RAIN is a new application with no prior installed RAIN database or user files to migrate. Design the initial schema for a clean first install; future migrations must preserve RAIN-created user data.
 
 ## 6. Build, identity and compatibility baseline
 
 | Setting | R4 baseline | Notes |
 |---|---|---|
-| Application ID | com.rain.browser | Preserve installed app identity |
+| Application ID | com.rain.browser | New RAIN application ID selected for this repository; no legacy app identity is being inherited |
 | First target version name | 1.0.0 | Product target |
-| First target version code | Greater than installed base code 10 (minimum candidate 11) | Confirm current installed manifest before creating a build |
+| First target version code | 1 | First install of the new RAIN application |
 | compileSdk / targetSdk | 36 | Target Android 16; review platform changes before release |
-| minSdk | 23 provisional | GreenTuber's prototype floor; confirm existing installed-app compatibility before finalizing |
+| minSdk | 23 | New-app baseline selected from the supported prototype capability floor; validate dependencies and target devices |
 | Language | Kotlin | Keep Java interop only where a verified dependency requires it |
 | Build | Gradle Kotlin DSL + version catalog | Pin plugin/dependency versions; use reproducible builds |
 | UI | Jetpack Compose + Material 3 | WebView and Media3 views hosted through AndroidView where required |
@@ -256,7 +256,7 @@ Database migrations must be explicit and tested. Never delete or reinterpret exi
 | Background | WorkManager + JobScheduler UIDT | Select by task type and Android API level |
 | Tests | JUnit, AndroidX Test, Compose UI tests | Unit, instrumentation, integration and security suites |
 
-Do not change signing credentials, keystore, signing certificate or release workflow. Do not create or publish an official APK during R4. Verify upgrade-over-install behavior and database migration on the existing app before any release candidate.
+RAIN has no inherited signing credentials, keystore, certificate or installed database. Create RAIN-owned release signing material only through an explicitly approved release-preparation task. Do not create or publish an official APK during R4. Validate clean installation and first-run persistence before any release candidate.
 
 ## 7. Permissions and security model
 
