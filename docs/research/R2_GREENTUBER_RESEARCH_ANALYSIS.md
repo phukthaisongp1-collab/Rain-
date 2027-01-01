@@ -237,3 +237,32 @@ Therefore these are not merely third-party transitive SDK declarations: the app-
 R2 is **in progress**. The archive inventory, manifest baseline, primary feature/component map, first-party monetization presence, extractor/JavaScript engine evidence, SABR/UMP class inventory, and download/storage entry points are documented. The main remaining work is tracing exact data contracts and collaborator implementations, identifying extractor upstream provenance and service coverage, and auditing dependencies/network/privacy behavior.
 
 No runtime behavior, live extraction, playback, download, or build compatibility has been validated. Those remain explicitly unverified.
+
+
+## 13. Extractor service registry — direct source evidence
+
+Further tracing identified the app's service registry:
+
+- `p057eb.g` provides service lookup by numeric ID and URL matching.
+- `p057eb.m` declares the immutable service list. The decompiled registry includes:
+  - YouTube (ID 1).
+  - Trending (2), Subscriptions (3), History (4), Music (5), Games (6), Films (7).
+  - Channel subscriptions (8), Liked (9), Watch Later (10), Library (11), Notifications (12), Shorts (15).
+  - Music Full (14), Music Chart (27), Music New Release (26).
+  - PeerTube (55).
+- The service registry is not simply a list of external websites: several entries are YouTube content feeds/categories (Trending, Subs, History, Shorts, etc.), while PeerTube is a separate platform service.
+- `p057eb.g.f(String)` selects the service whose URL handler matches the supplied URL; `p057eb.g.e(int)` resolves a service by ID and throws an ExtractionException for unknown IDs.
+- `VideoDetailFragment.L1(...)` stores service ID, URL, title, queue item, and stream metadata; it then calls the extractor service lookup `p057eb.g.e(serviceId)`. `G1(...)` routes selected media into the detail/player state and handles a content-not-available condition for a YouTube URL.
+- This establishes the architecture as a service-registry-based extractor with explicit service routing and feed categories. It does not prove current service endpoints work online.
+
+## 14. R2 updated capability mapping
+
+The R2 feature model now has a clearer end-to-end flow:
+
+1. **Discovery:** MainActivity hosts navigation/fragments; SearchFragment accepts search input and requests extractor-backed results; service registry provides service-specific feed categories such as trending, subscriptions, history, shorts, and music.
+2. **Content detail:** VideoDetailFragment loads metadata and stream objects, handles related items and errors, and stores selected service/URL/title state.
+3. **Playback:** Detail workflow maps stream selection into a playback queue; PlayerService owns background media playback; PlayQueueActivity exposes queue controls.
+4. **Download:** Detail/download dialog selects stream/file output, binds to DownloadManagerService, and uses StoredFileHelper/URI-based storage.
+5. **Adaptive delivery:** SABR/UMP classes provide a specialized segment/session pipeline for supported adaptive streams.
+
+This is source-level architecture evidence only. Runtime compatibility and current endpoint behavior remain unverified.
