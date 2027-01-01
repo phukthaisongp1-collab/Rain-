@@ -89,7 +89,7 @@ jobs:
           ./gradlew --no-daemon --version
 
       - name: Build debug and run unit tests
-        run: ./gradlew --no-daemon --stacktrace --info :app:assembleDebug :app:testDebugUnitTest :core:test
+        run: ./gradlew --no-daemon --stacktrace --info :app:assembleDebug :app:testDebugUnitTest :core:check
 
       - name: Verify merged manifest excludes monetization components
         shell: bash
