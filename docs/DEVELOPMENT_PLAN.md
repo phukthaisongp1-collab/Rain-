@@ -202,3 +202,13 @@ Delegated technical authority does not authorize the developer to:
 - Change the owner's product goal or silently drop prototype capabilities.
 - Change signing credentials or release configuration, create official release APKs, or publish releases without the owner's explicit approval.
 
+## 8. Progress Recording and Cross-Agent Handoff
+
+Every meaningful research, implementation, debugging, testing, or decision-making session must be documented in `docs/WORK_LOG.md` before the session is considered handed off.
+
+The work log is the durable continuity source for future AI agents and developers. Keep it synchronized with the actual repository state. Each entry must capture the objective, starting commit and branch, files and code paths inspected, evidence, exact changes, technical decisions and rationale, tests/builds and their actual results, limitations/blockers, current phase status, next concrete actions, and relevant commit/file links.
+
+Never record an unrun test as passed, infer unseen archive contents, fabricate paths or command output, or mark a phase complete before its completion gate is met. Explicitly label unknown or unverified information. Update the work log in the same session as the work; update this plan too when phase status, scope, dependencies, or acceptance criteria change.
+
+A handoff to another AI/developer must be possible using repository documentation alone, without depending on prior chat history. The next agent must read `docs/WORK_LOG.md` and this plan before continuing.
+
