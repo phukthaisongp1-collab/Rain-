@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -35,6 +36,7 @@ fun RainNavigation(
             NavigationBar {
                 catalog.destinations.forEach { destination ->
                     NavigationBarItem(
+                        modifier = Modifier.testTag("destination-${destination.route}"),
                         selected = currentRoute == destination.route,
                         onClick = {
                             navController.navigate(destination.route) {
