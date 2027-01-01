@@ -212,3 +212,19 @@ Never record an unrun test as passed, infer unseen archive contents, fabricate p
 
 A handoff to another AI/developer must be possible using repository documentation alone, without depending on prior chat history. The next agent must read `docs/WORK_LOG.md` and this plan before continuing.
 
+## 8. Progress Recording and AI Handoff
+
+Detailed continuity records are mandatory. Maintain `docs/WORK_LOG.md` as the chronological source of truth for work performed, current state, evidence, decisions, issues, verification, and next steps.
+
+At every meaningful checkpoint, update the work log with:
+- Date/time, task scope, branch, and starting commit.
+- Exact files, archive paths, classes, functions, and resources inspected.
+- Exact files changed and a concise description of each change.
+- Technical decisions, alternatives, and rationale.
+- Tests/builds/runtime checks actually run, environment, commands, and results.
+- Errors, attempted fixes, unresolved blockers, risks, and limitations.
+- Current phase/task status and the next concrete action for a successor.
+- Commit SHA and links where available.
+
+Keep verified facts separate from inferences and unknowns. Never fabricate evidence or report a test as passed if it was not run. Preserve prior history by appending entries; correct inaccurate history with an explicit correction entry. Any AI/developer taking over must read both this plan and `docs/WORK_LOG.md` before making changes.
+
