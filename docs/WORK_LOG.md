@@ -1,0 +1,102 @@
+# RAIN — Engineering Work Log & AI Handoff
+
+> This file is the durable project continuity record. Update it in the same work session as the code, tests, configuration, or project-plan changes it describes.
+> Last verified against repository: 2027-01-01 (Asia/Bangkok).
+
+## 1. Purpose
+
+This log allows another AI agent or developer to continue RAIN without access to previous chat conversations. Repository state and checked-in evidence take precedence over conversational summaries. Never claim a task, test, or feature is complete without evidence.
+
+## 2. Project Identity and Goal
+
+- Repository: `phukthaisongp1-collab/Rain-`
+- Default branch: `main`
+- Application name: RAIN
+- Product: one unified Android application.
+- Owner's primary success criterion: RAIN must provide capabilities equivalent to the combined capabilities of both research prototypes:
+  - `RAIN-Research-Full.zip`
+  - `GreenTuber-Research-Full.zip`
+- This means capability/workflow parity, not merely a basic browser or a visual imitation.
+- Product features included in RAIN are intended to be available free of charge.
+
+## 3. Fixed Product Exclusions
+
+Do not include or reintroduce:
+- Ads or advertising SDKs/services/APIs.
+- VIP, Premium, paid membership, or subscription tiers.
+- In-app purchases, payment, credits, or top-up systems.
+- Paid-tier feature locks or membership-based access restrictions.
+- Related monetization code and services.
+
+Also respect licenses, attribution, security, and privacy obligations. Do not modify source research archives during analysis.
+
+## 4. Delegated Technical Authority
+
+The owner has delegated technical discretion to the developer/AI working on RAIN to choose architecture, development approach, reuse versus rewrite, integration strategy, implementation order, and technical problem-solving methods in pursuit of capability parity.
+
+Routine technical decisions do not require repeated owner approval. Record material decisions and rationale. Ask the owner only for product-level decisions not already specified, conflicts with explicit constraints, or separately reserved approvals.
+
+The delegation does NOT authorize changing the product goal, silently dropping prototype capabilities, ignoring licenses/security/privacy, changing signing credentials or release configuration, creating official release APKs, or publishing releases without explicit approval.
+
+## 5. Research Inputs and Provenance
+
+The owner confirmed that the two prototype archives are in the ChatGPT Library and identified them as:
+- `RAIN-Research-Full.zip`
+- `GreenTuber-Research-Full.zip`
+
+Important continuity note: these archives are Library assets, not yet confirmed as files committed into this GitHub repository. A future agent must retrieve them from the Library/file context using the available Files capability. Do not invent local paths or assume archive contents until inspected.
+
+## 6. Roadmap
+
+| Phase | Scope | Status |
+|---|---|---|
+| R1 | Analyze RAIN-Research archive and trace its source/runtime behavior | Not started |
+| R2 | Analyze GreenTuber-Research archive and trace its source/runtime behavior | Not started |
+| R3 | Compare prototypes; produce integration mapping, capability-parity matrix, dependency conflicts, and risks | Not started |
+| R4 | Define RAIN architecture, interfaces, implementation specifications, and acceptance criteria | Not started |
+| R5 | Implement and verify the unified application | Not started |
+
+The detailed roadmap and phase gates are in [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md).
+
+## 7. Mandatory Work-Recording Protocol
+
+For every meaningful work session, update this file and any affected specification before ending the session. Record enough detail that a new agent can reproduce or continue the work.
+
+Each work-log entry must include:
+
+1. **Date/time and agent/session context** — timezone Asia/Bangkok where available.
+2. **Objective and scope** — the exact task and phase/work order.
+3. **Starting state** — branch, commit SHA, relevant files, and known preconditions.
+4. **Inspection/research performed** — archives/files/classes/functions/resources examined, commands or tool operations used where useful, and evidence locations.
+5. **Changes made** — exact paths, behavior changed, important implementation details, and reason for each change.
+6. **Decisions** — alternatives considered, selected approach, rationale, and constraints.
+7. **Verification** — exact tests/builds/checks run, environment, commands, results, and evidence. Clearly distinguish not run, failed, blocked, and passed.
+8. **Known limitations and risks** — unresolved questions, missing evidence, compatibility/license concerns, and regressions to watch.
+9. **Current status** — Not started / In progress / Blocked / Complete; do not use Complete without satisfying the acceptance gate.
+10. **Next actions** — ordered, concrete steps with target files or areas and prerequisites.
+11. **Handoff instructions** — what the next AI should read first, what state must be preserved, and what must not be repeated or changed.
+12. **GitHub traceability** — commit SHA(s), branch, and links to relevant files/commits when available.
+
+Do not fabricate commands, outputs, test results, file paths, source details, or commit identifiers. If a detail is unknown, explicitly write `Unknown / not yet verified`.
+
+## 8. Current Verified Baseline
+
+As of 2027-01-01:
+- `docs/DEVELOPMENT_PLAN.md` exists on `main`.
+- The plan states the combined-prototype capability-parity goal, free/no-monetization constraints, R1–R5 workflow, evidence-based completion gates, and delegated technical authority.
+- The plan was updated in commit `06d5a66c3516813a9d64edc7d1eebc05b9536a24`; the file was fetched again from GitHub and the new mandate text was verified.
+- R1–R5 were recorded as Not started in the plan at the last verification.
+- No source-code implementation or prototype reverse-engineering work is recorded as completed in this log yet.
+- Build/test status: Not run / no implementation baseline established.
+- The precise archive contents, source completeness, licenses, and runtime behavior remain to be inspected directly.
+
+## 9. Handoff — What the Next AI Must Do
+
+1. Read this file completely.
+2. Read `docs/DEVELOPMENT_PLAN.md` completely and follow its constraints.
+3. Retrieve `RAIN-Research-Full.zip` and `GreenTuber-Research-Full.zip` from the user's Library; inspect actual contents rather than relying on previous chat summaries.
+4. Start R1 only: inventory the RAIN-Research archive, identify project/source structure, manifests, components, dependencies, permissions, and main workflows. Trace behavior with evidence.
+5. Record findings and update this work log with exact evidence before marking R1 complete.
+6. Then proceed to R2, R3, R4, and R5 in roadmap order unless verified technical dependencies justify a documented adjustment.
+
+Do not claim the prototype analysis is already complete. Do not start implementation before the research and architecture gates have been satisfied, unless the owner changes the plan.
