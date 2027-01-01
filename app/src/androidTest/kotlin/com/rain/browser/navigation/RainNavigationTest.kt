@@ -2,6 +2,7 @@ package com.rain.browser.navigation
 
 import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.rain.browser.MainActivity
@@ -14,16 +15,16 @@ class RainNavigationTest {
 
     @Test
     fun displaysTopLevelDestinationsAndNavigatesBetweenWorkspaces() {
-        composeRule.onNodeWithText("Browser").assertExists()
-        composeRule.onNodeWithText("Discover").assertExists()
-        composeRule.onNodeWithText("Downloads").assertExists()
-        composeRule.onNodeWithText("Library").assertExists()
-        composeRule.onNodeWithText("Settings").assertExists()
+        composeRule.onNodeWithTag("destination-browser").assertExists()
+        composeRule.onNodeWithTag("destination-discover").assertExists()
+        composeRule.onNodeWithTag("destination-downloads").assertExists()
+        composeRule.onNodeWithTag("destination-library").assertExists()
+        composeRule.onNodeWithTag("destination-settings").assertExists()
 
-        composeRule.onNodeWithText("Downloads").performClick()
+        composeRule.onNodeWithTag("destination-downloads").performClick()
         composeRule.onNodeWithText("RAIN Downloads workspace").assertExists()
 
-        composeRule.onNodeWithText("Library").performClick()
+        composeRule.onNodeWithTag("destination-library").performClick()
         composeRule.onNodeWithText("RAIN Library workspace").assertExists()
     }
 }
