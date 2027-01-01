@@ -38,7 +38,7 @@ do
 done
 
 APP_BASE_NAME=${0##*/}
-APP_HOME=$( cd -P "${APP_HOME:-./}" > /dev/null && printf '%s\\n' "$PWD" ) || exit
+APP_HOME=$( cd -P "${APP_HOME:-./}" > /dev/null && printf '%s\n' "$PWD" ) || exit
 
 MAX_FD=maximum
 warn () { echo "$*" >&2; }
@@ -94,10 +94,10 @@ set -- "-Dorg.gradle.appname=$APP_BASE_NAME" -jar "$APP_HOME/gradle/wrapper/grad
 
 command -v xargs >/dev/null 2>&1 || die "xargs is not available"
 eval "set -- $(
-    printf '%s\\n' "$DEFAULT_JVM_OPTS $JAVA_OPTS $GRADLE_OPTS" |
+    printf '%s\n' "$DEFAULT_JVM_OPTS $JAVA_OPTS $GRADLE_OPTS" |
     xargs -n1 |
     sed ' s~[^-[:alnum:]+,./:=@_]~\\&~g; ' |
-    tr '\\n' ' '
+    tr '\n' ' '
 )" '"$@"'
 
 exec "$JAVACMD" "$@"
