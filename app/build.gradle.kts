@@ -63,6 +63,8 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    // Keep Hilt's metadata reader aligned with the Kotlin compiler metadata version.
+    ksp(libs.kotlin.metadata.jvm)
     implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)
