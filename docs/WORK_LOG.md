@@ -516,3 +516,13 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Workflow commit: `7ecfaf5d7e08aac975259a220017cc4adc7c1574`.
 - This validates a new-app clean install and first launch, not an update-over-install scenario. No old app/signature/database is involved.
 - CI must pass this step before WO-01 can be closed; it has not yet been executed at the time of this entry.
+
+
+## 29. WO-01 — diagnose Android API 36 emulator failure and enable TCG fallback (2027-01-01, Asia/Bangkok)
+
+- CI run `53127913268` completed with failure. Build, App/Core unit tests, merged-manifest monetization scan, and runtime dependency exclusion scan all passed.
+- The only failed step was clean-install emulator smoke test. Detailed job log shows GitHub-hosted Ubuntu 26.04 runner had no hardware CPU acceleration; emulator launched with `-accel off` and exited with: `Software CPU emulation (-accel off) is not supported. A hardware CPU accelerator is required (or set ANDROID_I_WANT_MY_TCG=yes to force TCG software emulation).` Consequently ADB never saw `emulator-5554`; this is a CI emulator-host capability/configuration issue, not an observed RAIN app crash.
+- Updated `.github/workflows/android-ci.yml` to set `ANDROID_I_WANT_MY_TCG=yes` for the emulator step and increase boot timeout to 1200 seconds, following the emulator's explicit diagnostic. API 36/google_apis/x86_64 and the clean-install/first-launch checks remain unchanged.
+- Workflow change commit: `19530bcc5d1ae4c487d3f6ed80a6c3e12c2ef4ad`.
+- Re-run is required to establish whether TCG boot is viable within the 30-minute job limit. Do not mark emulator gate passed until logs confirm clean install, first launch and package metadata.
+- Wrapper artifact `18396998614` (`gradle-wrapper-9.6.1`, 49,426 bytes) was successfully generated/uploaded and its checksum verified during the failed run, but wrapper commit was skipped because the emulator gate failed.
