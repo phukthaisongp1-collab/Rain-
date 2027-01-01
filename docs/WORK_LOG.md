@@ -544,3 +544,11 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Replaced the brittle dumpsys regex with three independent checks against the built APK's Android badging using the pinned Build Tools 36.0.0 `aapt`: exact package/versionCode/versionName, minSdk 23, and targetSdk 36. The install and process checks still prove that the same APK installs and launches on a clean API 36 emulator.
 - Workflow fix committed on `main`: `57daf87c9fb98db3c14ba5360a305ebbd2f5107f`.
 - This is a targeted workflow correction; no application source, architecture, dependency, or project scope was changed. CI rerun is required. WO-01 remains In progress; wrapper JAR commit and clean-checkout verification are still outstanding.
+
+
+## 32. WO-01 — diagnose first-launch process check (2027-01-01, Asia/Bangkok)
+
+- CI run `53135349648` completed with failure. Debug APK build, app/core unit tests, merged-manifest scan, runtime dependency scan, API 36 TCG emulator boot, clean install, and Activity start command all completed successfully.
+- The smoke test then failed because `adb shell pidof com.rain.browser` returned no PID after a fixed three-second delay. The previous diagnostic only filtered for AndroidRuntime/FATAL lines and did not preserve enough evidence to determine whether this was a delayed startup or a real process exit. No crash cause is established from this run; do not claim the app crash is fixed or that this is only emulator slowness.
+- Updated the smoke test to poll for the app process for up to 60 seconds. If no process appears, it now emits Activity state and the recent unfiltered Android logcat so the next CI run captures the actual failure evidence. Workflow commit: `3140f8c96974467587782ddc1fd1e4cce02bcaa1`.
+- No application source or product behavior was changed. WO-01 remains In progress pending a successful clean-install/first-launch gate, committed wrapper JAR, and clean-checkout verification.
