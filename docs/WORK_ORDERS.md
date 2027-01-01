@@ -19,7 +19,7 @@
 
 | Work order | Status | Evidence / remaining gate |
 |---|---|---|
-| WO-01 | In progress | Gradle modules, version catalog, manifest and Compose shell exist. WebKit is pinned to 1.15.0 (the stable minSdk-23-compatible line); clean debug build/test, committed/verified wrapper, installed-base manifest/signing/database audit remain pending. |
+| WO-01 | In progress | Gradle modules, version catalog, manifest and Compose shell exist. WebKit is pinned to 1.15.0 (the stable minSdk-23-compatible line); clean debug build/test, committed/verified wrapper, installed-base manifest/signing/database audit remain pending. CI run 53125514237 verified Wrapper generation/checksum but then found DataStore 1.3.0 requires minSdk 24; catalog now pins stable 1.2.1 pending CI validation. |
 | WO-02 | In progress | Core result/error types, SafeUrl, shared models, contracts, download state machine and unit tests added. CI compile/test result pending. |
 | WO-03 | Not started | Browser implementation |
 | WO-04 | Not started | Provider/extractor adapters |
