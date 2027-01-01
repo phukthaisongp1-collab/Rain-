@@ -1,0 +1,158 @@
+# RAIN — Initial Development Plan
+
+## 1. Project Goal
+
+RAIN is a new Android web browser application that will study and combine suitable capabilities from two research prototypes:
+
+- `RAIN-Research-Full.zip`
+- `GreenTuber-Research-Full.zip`
+
+The goal is to understand both prototypes' source code, components, and runtime behavior before deciding how their capabilities should be integrated into one maintainable RAIN application.
+
+This document is an initial work plan. It is not a final architecture specification and does not authorize implementation choices that have not been reviewed and approved.
+
+## 2. Non-Negotiable Product Rules
+
+The following systems are out of scope and must not be included in RAIN:
+
+- Advertising of any kind, including banner, interstitial, and video ads.
+- VIP, Premium, paid membership, or subscription tiers.
+- In-app purchases, payment, credit, or top-up systems.
+- Feature locks or access restrictions based on a paid membership level.
+- Advertising, monetization, or membership SDKs, services, APIs, and related code.
+
+All product features included in RAIN are intended to be available without paid membership. Removing these systems must not accidentally remove unrelated functionality.
+
+## 3. Development Approach
+
+Use a reverse-engineering-first workflow:
+
+1. Inspect the supplied research archives and identify their actual contents.
+2. Trace code paths and runtime behavior instead of relying only on class or file names.
+3. Record evidence, dependencies, inputs, outputs, and limitations.
+4. Compare overlapping components and identify integration risks.
+5. Propose an architecture based on verified findings.
+6. Obtain approval of the integration design before implementation.
+
+Do not assume that decompiled code is equivalent to an original, complete Android source project. Record missing source, build configuration, resources, native libraries, or unavailable runtime behavior as explicit limitations.
+
+## 4. Work Phases
+
+### R1 — RAIN-Research Analysis
+
+Study `RAIN-Research-Full.zip`.
+
+Inspect and document, where present:
+
+- Project and package structure.
+- Activities, fragments, services, receivers, and providers.
+- Browser and WebView behavior.
+- Tab and navigation handling.
+- Download flow and file handling.
+- Media playback flow and lifecycle.
+- Local storage, preferences, and persistence.
+- Third-party libraries, SDKs, permissions, and network calls.
+- Advertising and membership-related code to exclude.
+
+**Deliverable:** RAIN-Research source inventory, component map, behavior traces, dependency inventory, and open questions.
+
+**Completion gate:** Findings are supported by inspected files or reproducible behavior. Unknowns are explicitly marked; no assumptions are reported as verified facts.
+
+### R2 — GreenTuber-Research Analysis
+
+Study `GreenTuber-Research-Full.zip`.
+
+Inspect and document, where present:
+
+- Project and package structure.
+- Search and content discovery flow.
+- Extractor and stream selection behavior.
+- Player, playback service, and queue behavior.
+- Download manager and file handling.
+- Background work and lifecycle handling.
+- Local storage, preferences, and persistence.
+- Third-party libraries, SDKs, permissions, and network calls.
+- Advertising, VIP, subscription, and monetization code to exclude.
+
+**Deliverable:** GreenTuber source inventory, component map, behavior traces, dependency inventory, and open questions.
+
+**Completion gate:** Findings are supported by inspected files or reproducible behavior. Unknowns are explicitly marked; no assumptions are reported as verified facts.
+
+### R3 — Cross-Prototype Comparison
+
+Compare the R1 and R2 findings.
+
+Classify each relevant capability as:
+
+- Candidate to reuse or adapt from RAIN-Research.
+- Candidate to reuse or adapt from GreenTuber-Research.
+- Overlapping capability requiring one chosen implementation.
+- Integration adapter or interface that may be required.
+- Not suitable for RAIN.
+- Unverified and requiring further investigation.
+
+Check API compatibility, Android lifecycle, background execution, storage ownership, network behavior, permissions, dependency and license provenance.
+
+**Deliverable:** Integration mapping, dependency conflict report, risk register, and unresolved decisions.
+
+**Completion gate:** Each proposed integration has a documented reason and known dependencies. No implementation begins based only on an unverified assumption.
+
+### R4 — RAIN Architecture and Specification
+
+Prepare the proposed RAIN architecture using the verified R1–R3 findings.
+
+Define and submit for approval:
+
+- Application structure and module/package boundaries.
+- Browser, discovery/extraction, player, and download responsibilities.
+- Communication and data-flow contracts between components.
+- Lifecycle, background work, and error handling.
+- Storage and persistence boundaries.
+- Permissions, network security, and privacy expectations.
+- Build configuration and supported Android versions.
+- Test strategy and acceptance criteria.
+- Explicit exclusion checks for advertising, VIP, subscriptions, payments, and monetization.
+
+**Deliverable:** RAIN architecture document and implementation work orders.
+
+**Completion gate:** The owner approves the architecture and scope before implementation.
+
+### R5 — Implementation and Verification
+
+Implement only the approved work orders.
+
+For each component:
+
+1. Implement the approved scope.
+2. Add or update relevant automated tests.
+3. Verify build and runtime behavior.
+4. Check integration with the other approved components.
+5. Scan dependencies and code for excluded advertising and monetization systems.
+6. Report test evidence, known limitations, and remaining work.
+
+**Deliverable:** Working RAIN application, test evidence, and implementation report.
+
+**Completion gate:** Acceptance criteria for the relevant work order pass with recorded evidence. Do not claim a feature is complete without verification.
+
+## 5. Working Rules
+
+- Treat this plan as the initial project roadmap; detailed architecture and implementation specifications are produced after research.
+- Do not modify the two research archives as part of analysis.
+- Do not copy or reuse code without checking its origin, license, and applicable terms.
+- Preserve attribution and license notices where required.
+- Do not silently change project scope, architecture, package names, or major dependencies.
+- Ask for clarification when a requirement is ambiguous or conflicts with verified constraints.
+- Keep research findings separate from assumptions and recommendations.
+- Do not create release APKs, change signing configuration, or publish releases without explicit approval.
+
+## 6. Current Status
+
+| Phase | Status |
+|---|---|
+| R1 — RAIN-Research Analysis | Not started |
+| R2 — GreenTuber-Research Analysis | Not started |
+| R3 — Cross-Prototype Comparison | Not started |
+| R4 — RAIN Architecture and Specification | Not started |
+| R5 — Implementation and Verification | Not started |
+
+**Next action:** Begin R1 by inventorying the RAIN-Research archive and tracing its main application flows.
