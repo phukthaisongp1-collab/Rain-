@@ -667,3 +667,12 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Removed only that redundant import in commit 0a476b25522ece62b0de07638dd445ef4709a668 on `main`. No production app behavior or dependencies changed.
 - Updated `docs/WORK_ORDERS.md` to record the exact failed gate and correction.
 - A fresh CI run must verify Android instrumentation compilation and execute the navigation assertions. WO-02 remains In Progress until all acceptance criteria pass. No official APK/release was created or published.
+
+
+## 38. WO-02 — diagnose CI timeout before navigation instrumentation (2027-01-02, Asia/Bangkok)
+
+- Rechecked Android CI run `53157507981`, attempt 2, on implementation commit `0a476b25522ece62b0de07638dd445ef4709a668`. Build/unit tests, merged-manifest monetization scan and runtime dependency exclusion scan passed. The API 36 emulator step was cancelled before completion; navigation instrumentation therefore has no result and WO-02 remains In progress.
+- Compared the run timestamps: job started at `2027-01-01T15:51:40Z` and completed at `2027-01-01T16:21:49Z`, effectively exhausting the workflow's configured `timeout-minutes: 30`. No newer workflow run existed to explain a concurrency cancellation. The configured emulator boot allowance alone is 1200 seconds, leaving insufficient headroom for SDK setup, Gradle build/tests, emulator boot, install/launch and connected instrumentation within a 30-minute job.
+- Increased only the `debug-build` job timeout from 30 to 60 minutes in commit `7521c621a1488e836535689db27763dfe358ec27`. No app source, dependencies, architecture, application identity, signing or release settings changed.
+- Updated `docs/WORK_ORDERS.md` to record the cancellation and the new timeout. A new CI run triggered by the workflow change must complete clean install/launch and `connectedDebugAndroidTest`; this timeout adjustment is not itself a test pass.
+- WO-02 remains In progress. Do not proceed to WO-03 until the full WO-02 acceptance gate passes. No official APK/release was created or published.
