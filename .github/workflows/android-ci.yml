@@ -63,7 +63,7 @@ jobs:
         run: gradle --version
 
       - name: Build debug and run unit tests
-        run: gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest
+        run: gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest :core:test
 
       - name: Generate verified Gradle Wrapper files
         run: |
