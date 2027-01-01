@@ -565,3 +565,12 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - License/provenance audit remains open: exact license identifiers/URLs, required notices, transitive license review and SBOM are still required. No dependency license approval is inferred from successful compilation.
 - No application feature source, application identity, SDK/minSdk/targetSdk or release/signing configuration was changed in this preflight pass. No new test run was initiated by this audit; the in-progress run will be superseded by the workflow correction commit.
 - WO-01 remains In Progress pending clean-checkout wrapper verification, clean install/first-launch evidence and metadata assertions. WO-02 remains In Progress and its acceptance work is sequenced after WO-01.
+
+
+## 34. WO-01 CI success and committed Gradle Wrapper (2027-01-01, Asia/Bangkok)
+
+- CI run 53139201388 completed with conclusion success on workflow commit f298ded0782d1e93031cb3f6ecd0c14d236e33b7.
+- All job steps passed: JDK 17/Android SDK setup; Gradle 9.6.1 wrapper generation and checksum verification; debug build; app and core unit-test tasks; merged-manifest monetization exclusion scan; debugRuntimeClasspath monetization exclusion scan; Android API 36 emulator clean install; MainActivity launch and app-process polling; APK metadata assertions for applicationId com.rain.browser, versionCode 1, versionName 1.0.0, minSdk 23 and targetSdk 36.
+- The CI log confirms successful creation and push of commit b668d88057fbd3b8bcaa277fee119f087ce0c3d2 to main, adding gradlew, gradlew.bat, gradle/wrapper/gradle-wrapper.jar and gradle-wrapper.properties. The wrapper JAR checksum was verified against the pinned SHA-256 before commit.
+- This run verified the wrapper after generation in the same job; it does not yet prove a fresh checkout can use the already-committed wrapper without generation. Added workflow_dispatch so a follow-up run can explicitly verify the clean-checkout path. WO-01 remains In Progress until that run succeeds.
+- No official APK/release was created or published. No application feature source or release signing configuration was changed.

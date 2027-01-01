@@ -20,7 +20,7 @@
 
 | Work order | Status | Evidence / remaining gate |
 |---|---|---|
-| WO-01 | In progress | Preflight recheck: CI run 53137307345 passed debug build, app/core unit-test tasks and both monetization exclusion scans; first-launch step was still running when the audit found that app_pid was assigned and checked in separate runner shells. The smoke-test command is now kept in one shell invocation. The generated wrapper artifact 18399629279 was inspected; wrapper JAR SHA-256 matches the pinned value. The workflow now generates the wrapper only when absent, verifies the committed wrapper on every run, and commits it once after a successful first run. A subsequent clean-checkout run must pass before WO-01 closes. |
+| WO-01 | In progress | CI run 53139201388 passed all build/unit-test, monetization exclusion, clean API 36 install, first-launch process and APK metadata checks. CI generated and committed the verified Gradle 9.6.1 wrapper in commit b668d88057fbd3b8bcaa277fee119f087ce0c3d2. A follow-up run from a clean checkout of that commit is required to prove the committed wrapper path before closing WO-01. |
 | WO-02 | In progress | Core result/error types, SafeUrl, shared models, contracts, download state machine and unit tests are present. CI run 53137307345 completed the app/core build and unit-test tasks successfully. WO-02 acceptance remains incomplete: app composition, Hilt bindings, navigation shell and contract coverage are not yet complete; execution is sequenced after WO-01 acceptance. |
 | WO-03 | Not started | Browser implementation |
 | WO-04 | Not started | Provider/extractor adapters |
