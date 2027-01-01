@@ -114,6 +114,31 @@ jobs:
           fi
           echo "Runtime dependency exclusion scan passed."
 
+      - name: Verify clean install and first launch on Android API 36
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            if adb shell pm list packages | grep -Fxq "package:com.rain.browser"; then
+              echo "RAIN was unexpectedly preinstalled on the clean emulator."
+              exit 1
+            fi
+            adb install app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -W -n com.rain.browser/.MainActivity
+            sleep 3
+            if ! adb shell pidof com.rain.browser >/dev/null; then
+              echo "RAIN process did not remain alive after first launch."
+              adb logcat -d -t 2000 | grep -E "FATAL EXCEPTION|AndroidRuntime" || true
+              exit 1
+            fi
+            package_info="$(adb shell dumpsys package com.rain.browser)"
+            echo "$package_info" | grep -E "versionCode=1|minSdk=23|targetSdk=36|versionName=1.0.0"
+
       - name: Commit verified Gradle Wrapper to main
         if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: bash
