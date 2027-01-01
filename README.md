@@ -42,7 +42,7 @@ gradle :app:testDebugUnitTest
 
 GitHub Actions runs the same debug-only build and unit-test tasks. No official/release APK is produced or published by this workflow.
 
-The Gradle Wrapper is generated in CI with a pinned distribution checksum; the verified wrapper files are uploaded as a workflow artifact and will be committed to the repository after retrieval and checksum verification.
+Gradle Wrapper launchers and checksum-pinned properties are committed. The 9.6.1 wrapper JAR is currently supplied as a verified CI artifact (SHA-256 `497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7`) and is pending repository commit.
 
 ## Product constraints
 
