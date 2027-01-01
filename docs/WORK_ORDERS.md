@@ -29,6 +29,22 @@
 | WO-08 | Social saver, settings and notifications | SAF-based WhatsApp status support, safe public-link adapters, privacy settings, opt-in source notifications | WO-03, WO-06, WO-07 |
 | WO-09 | Integration, security and parity acceptance | End-to-end tests, merged-manifest/dependency/license scans, Android 13–16 behavior and parity report | WO-03 through WO-08 |
 
+
+## Capability-to-work-order traceability
+
+| R3 capability group | Implementing work order(s) |
+|---|---|
+| Browser home, navigation, tabs, history, bookmarks, deep links and browser media detection | WO-03 |
+| Browser file downloads and browser-originated media candidates | WO-03, WO-06 |
+| Provider URL routing, search, media detail, channels, playlists, shorts, music, comments, live chat, subtitles and source restrictions | WO-04 |
+| Video/audio playback, queue, resume, background playback, MediaSession and captions | WO-05 |
+| Browser file, browser media, extractor stream and subtitle download; pause/resume/retry/cancel; track pairing | WO-06 |
+| Local library, local/remote playlists, watch/search history, subscriptions, feed groups, SAF and video cleanup | WO-07 |
+| WhatsApp status SAF flow and safe public/authorized social URLs | WO-08 |
+| Settings, language, notification preferences and opt-in content updates | WO-08 |
+| Ads/VIP/Premium/billing/payments/attribution/promotional catalog exclusion | WO-01, WO-09 |
+| Dependency provenance, native libraries, runtime compatibility and end-to-end parity verification | WO-01, WO-09 |
+
 ## WO-01 — Repository/build scaffold and compatibility baseline
 
 **Inputs**
@@ -88,7 +104,7 @@
 **Tasks**
 1. Implement provider registry and capability descriptors.
 2. Implement URL-to-provider resolution and typed unsupported errors.
-3. Implement search, media detail, channel, playlist, comments/live-chat and stream metadata interfaces.
+3. Implement search, media detail, channel, playlist, comments/live-chat, shorts, music category/chart/release, feed and stream metadata interfaces.
 4. Add subtitle and source-restriction error models.
 5. Add provider fixtures and compatibility harness.
 6. Do not reuse GreenTuber Kju code until exact provenance/license is cleared.
@@ -139,7 +155,7 @@
 2. Implement browser history/bookmarks, media search/watch history and playback progress.
 3. Implement local and remote playlists, subscriptions and feed groups.
 4. Implement local media browsing through MediaStore/SAF.
-5. Implement user-confirmed local video deletion.
+5. Implement user-confirmed local video cleanup and deletion, including selection and size summary.
 6. Implement temporary cache expiration (default 24 hours) without deleting explicit user downloads.
 
 **Acceptance**
