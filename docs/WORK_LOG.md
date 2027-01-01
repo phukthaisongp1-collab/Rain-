@@ -465,3 +465,24 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 **Status**
 - This is a targeted processor dependency alignment; it does not downgrade Kotlin or alter app architecture.
 - Await CI run after this commit. WO-01 remains in progress; no successful build/test is claimed yet.
+
+
+## 26. WO-01 — wrapper recovery and Hilt processor alignment (2027-01-01, Asia/Bangkok)
+
+**Hilt processor compatibility**
+- Dagger/Hilt 2.61 with Kotlin 2.5.0 failed in CI run `53126527896` because Hilt's metadata reader accepted only up to metadata 2.4.0.
+- Added `kotlin-metadata-jvm:2.5.0` to the app's KSP processor path, alongside `hilt-compiler`, following the Dagger maintainers' workaround in issue #5415.
+- Catalog/app build changes: `20b815f`, `0ad9c35`; supporting register and Work Log commits also recorded.
+
+**Gradle Wrapper recovery**
+- Downloaded the CI artifact `gradle-wrapper-9.6.1` (artifact ID `18396621205`).
+- Extracted generated wrapper files and verified `gradle-wrapper.jar` SHA-256: `497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7`.
+- Verified distribution checksum pinned in properties: `9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14`.
+- Added wrapper launchers and distribution properties to `main`; marked POSIX `gradlew` executable. The wrapper JAR itself is not yet committed; it remains available in the verified Actions artifact. Do not claim a fully committed wrapper until the JAR is present in Git.
+
+**Latest CI run**
+- Run `53127344833`, head `b8a22079a89ba9222b3dadbe44b7f64022e921a5`, completed wrapper generation/checksum and artifact upload successfully; combined debug build/unit-test task is still in progress at the time of this entry.
+- The Hilt metadata dependency fix is included in this run.
+
+**Status**
+- WO-01 remains In progress pending successful CI build/tests, full merged-manifest and runtime dependency exclusion scans, wrapper JAR commit, and clean-install validation.
