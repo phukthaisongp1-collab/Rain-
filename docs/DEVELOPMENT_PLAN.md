@@ -163,3 +163,42 @@ For each component:
 | R5 — Implementation and Verification | Not started |
 
 **Next action:** Begin R1 by inventorying the RAIN-Research archive and tracing its main application flows.
+
+## 7. Owner Mandate: Capability Parity and Delegated Technical Authority
+
+The owner explicitly sets the following project mandate:
+
+**RAIN must provide capabilities equivalent to the combined capabilities of both research prototype applications in one unified Android app.** This is the primary success criterion for the project. A basic browser or a partial feature port is not sufficient.
+
+The developer is authorized to use independent technical judgment to:
+
+- Choose the development approach, architecture, libraries, and implementation techniques that best achieve the mandate.
+- Decide whether a capability should be reused, adapted, replaced, or reimplemented after examining its code, behavior, compatibility, and license.
+- Design integration boundaries and resolve technical conflicts between the prototypes.
+- Investigate, diagnose, and fix implementation, build, runtime, compatibility, and integration problems.
+- Determine implementation order and testing methods, provided the capability-parity goal and explicit project constraints are preserved.
+
+Routine technical decisions do not require repeated owner approval. The developer must document material decisions and their rationale, and must ask the owner only when a matter changes the product goal, conflicts with an explicit owner constraint, requires a product-level preference not already specified, or falls under a separately reserved approval.
+
+### Capability-Parity Verification
+
+Maintain a capability inventory and parity matrix derived from inspected evidence in both prototypes. For every discovered user-facing capability or workflow, record:
+
+- The prototype and evidence where it was found.
+- Expected user-visible behavior and relevant inputs/outputs.
+- Whether RAIN implements an equivalent capability.
+- Dependencies, integration points, and applicable limitations.
+- Verification method and test result.
+- Any justified exclusion or alternative, with its impact documented.
+
+A capability is not considered complete merely because a similarly named screen, class, or button exists. It must perform the corresponding user workflow and pass its defined verification. Unknown or inaccessible behavior must remain marked as unverified until investigated.
+
+### Fixed Boundaries
+
+Delegated technical authority does not authorize the developer to:
+
+- Reintroduce advertising, VIP/Premium membership, subscriptions, in-app purchases, payments, credits, or paid feature restrictions.
+- Ignore applicable licenses, attribution requirements, security, or privacy obligations.
+- Change the owner's product goal or silently drop prototype capabilities.
+- Change signing credentials or release configuration, create official release APKs, or publish releases without the owner's explicit approval.
+
