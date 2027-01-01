@@ -3,8 +3,28 @@ name: Android CI
 on:
   push:
     branches: [main]
+    paths:
+      - "**.gradle.kts"
+      - "gradle/**"
+      - "gradle.properties"
+      - "settings.gradle.kts"
+      - "app/**"
+      - "core/**"
+      - ".github/workflows/android-ci.yml"
   pull_request:
     branches: [main]
+    paths:
+      - "**.gradle.kts"
+      - "gradle/**"
+      - "gradle.properties"
+      - "settings.gradle.kts"
+      - "app/**"
+      - "core/**"
+      - ".github/workflows/android-ci.yml"
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
