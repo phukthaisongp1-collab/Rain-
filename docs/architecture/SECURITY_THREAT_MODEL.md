@@ -47,6 +47,7 @@
 
 - No RAIN account or cloud synchronization is required.
 - No analytics, ad attribution, ad identifiers or marketing push.
+- Ordinary browser navigation supports HTTP and HTTPS. Provider/internal service clients enforce HTTPS unless a documented provider exception is approved; browser-originated HTTP downloads require explicit user action.
 - Source authentication is optional and isolated per provider.
 - Users can clear browser history, media history, search history, feed cache and temporary offline cache independently.
 - Explicit downloads and playlists are not removed by cache cleanup.
