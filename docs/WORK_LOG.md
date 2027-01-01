@@ -50,14 +50,13 @@ Important continuity note: these archives are Library assets, not yet confirmed 
 
 | Phase | Scope | Status |
 |---|---|---|
-| R1 | Analyze RAIN-Research archive and trace its source/runtime behavior | Not started |
-| R2 | Analyze GreenTuber-Research archive and trace its source/runtime behavior | Not started |
-| R3 | Compare prototypes; produce integration mapping, capability-parity matrix, dependency conflicts, and risks | Not started |
+| R1 | Analyze RAIN-Research archive and trace its source/runtime behavior | Complete (static-source analysis; runtime not tested) |
+| R2 | Analyze GreenTuber-Research archive and trace its source/runtime behavior | Complete (static-source analysis; runtime not tested) |
+| R3 | Compare prototypes; produce integration mapping, capability-parity matrix, dependency conflicts, and risks | In progress |
 | R4 | Define RAIN architecture, interfaces, implementation specifications, and acceptance criteria | Not started |
 | R5 | Implement and verify the unified application | Not started |
 
-The detailed roadmap and phase gates are in [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md).
-
+The detailed roadmap and phase gates are in [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md). R3's current state and remaining closure work are recorded in [R3 Capability Parity Matrix](research/R3_CAPABILITY_PARITY_MATRIX.md) and the latest appended work-log entry.
 ## 7. Mandatory Work-Recording Protocol
 
 For every meaningful work session, update this file and any affected specification before ending the session. Record enough detail that a new agent can reproduce or continue the work.
