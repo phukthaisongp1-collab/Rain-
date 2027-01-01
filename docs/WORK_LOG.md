@@ -622,7 +622,7 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Added API 36 Compose instrumentation coverage for top-level destinations and navigation between Downloads and Library, using stable semantics tags for deterministic node selection.
 - Added core model tests proving null/partial optional media metadata remains null rather than being fabricated.
 - Added typed AppResult failure tests for unsupported capability and retryable network errors.
-- Added `verifyCoreDependencyBoundary` to :core and wired it into `:core:check`. It rejects Android/AndroidX and app/feature imports from core source and test code.
+- Added `CoreDependencyBoundaryTest` to the :core test suite. It scans core main/test Kotlin sources and rejects Android/AndroidX and app/feature imports; `:core:check` runs this test as part of normal verification.
 - Updated Android CI to run `:core:check` and `connectedDebugAndroidTest` on the API 36 emulator.
 
 **Files added**
@@ -637,7 +637,7 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 
 **Files changed**
 - `app/src/main/kotlin/com/rain/browser/MainActivity.kt`
-- `core/build.gradle.kts`
+- `core/build.gradle.kts` (restored to the simple Kotlin/JVM configuration; boundary enforcement is a JUnit test to preserve Gradle configuration-cache compatibility)
 - `.github/workflows/android-ci.yml`
 - `docs/WORK_ORDERS.md`
 
@@ -650,3 +650,10 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Feature packages have not yet been introduced (WO-03 onward). The app now compiles against the existing Core contracts and the core boundary check prevents reverse dependencies; actual feature-package consumer compilation must be verified when feature packages are introduced.
 - No concrete browser/provider/player/download/library implementation was added to satisfy DI artificially. Feature bindings belong in the app composition root when those implementations exist.
 - No official APK or release was created or published.
+
+
+### WO-02 validation correction
+
+- First CI attempt `53154950800` built the app and ran unit tests, but `:core:check` failed at configuration-cache storage because the custom Gradle task action captured Gradle script references.
+- Removed that custom task rather than disabling the configuration cache. Replaced it with `CoreDependencyBoundaryTest`, a JUnit test run by the standard `:core:check` lifecycle. This keeps the pure Kotlin module simple and makes the boundary rule testable without a custom Gradle task.
+- CI must rerun against the latest `main` commit; the failed attempt is not acceptance evidence.
