@@ -42,7 +42,7 @@ gradle :app:testDebugUnitTest
 
 GitHub Actions runs the same debug-only build and unit-test tasks. No official/release APK is produced or published by this workflow.
 
-A Gradle Wrapper will be added after its generated JAR and distribution checksum are verified from the official Gradle distribution.
+The Gradle Wrapper is generated in CI with a pinned distribution checksum; the verified wrapper files are uploaded as a workflow artifact and will be committed to the repository after retrieval and checksum verification.
 
 ## Product constraints
 
