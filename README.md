@@ -21,7 +21,7 @@ See:
 ## Initial build baseline
 
 - Application ID: com.rain.browser
-- Version: 1.0.0 (versionCode 11)
+- Version: 1.0.0 (initial versionCode 1)
 - minSdk: 23
 - compileSdk / targetSdk: 36
 - Kotlin: 2.5.0
@@ -29,7 +29,7 @@ See:
 - Gradle: 9.6.1
 - JDK: 17
 
-The installed base APK and signing certificate must be inspected before any install-over-existing-app or release verification. Signing credentials and release workflows must remain unchanged.
+RAIN is a new application and repository created on 2027-01-01. There is no prior RAIN APK, installed base, signing certificate or database to inherit. The first install uses versionCode 1. RAIN will use its own signing identity for a future explicitly approved release.
 
 ## Build and test
 
