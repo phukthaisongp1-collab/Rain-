@@ -507,3 +507,12 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Manifest and dependency exclusion scans pass.
 - Wrapper JAR is actually committed to main by the guarded post-build step.
 - Clean-install/device first-run test and final WO-01 review.
+
+
+## 28. WO-01 — add Android API 36 clean-install smoke gate (2027-01-01, Asia/Bangkok)
+
+- Added `reactivecircus/android-emulator-runner@v2` to the Android CI workflow after build and monetization exclusion scans.
+- Test uses a fresh Android API 36 Google APIs x86_64 Pixel 6 emulator, verifies RAIN is not preinstalled, installs the debug APK without replacement flags, launches `com.rain.browser/.MainActivity`, checks the process remains alive, and checks package metadata for versionCode 1, versionName 1.0.0, minSdk 23 and targetSdk 36.
+- Workflow commit: `7ecfaf5d7e08aac975259a220017cc4adc7c1574`.
+- This validates a new-app clean install and first launch, not an update-over-install scenario. No old app/signature/database is involved.
+- CI must pass this step before WO-01 can be closed; it has not yet been executed at the time of this entry.
