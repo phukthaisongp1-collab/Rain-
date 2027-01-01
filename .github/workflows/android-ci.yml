@@ -56,29 +56,36 @@ jobs:
           "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
 
       - name: Set up Gradle 9.6.1
+        if: ${{ !hashFiles('gradle/wrapper/gradle-wrapper.jar') }}
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.6.1"
 
-      - name: Verify Gradle
+      - name: Verify Gradle generator
+        if: ${{ !hashFiles('gradle/wrapper/gradle-wrapper.jar') }}
         run: gradle --version
 
       - name: Generate verified Gradle Wrapper files
+        id: generate-wrapper
+        if: ${{ !hashFiles('gradle/wrapper/gradle-wrapper.jar') }}
+        shell: bash
         run: |
+          set -euo pipefail
           gradle --no-daemon wrapper --gradle-version 9.6.1 --distribution-type bin
-          printf '\ndistributionSha256Sum=9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14\n' >> gradle/wrapper/gradle-wrapper.properties
-          echo "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+          sed -i '/^distributionSha256Sum=/d' gradle/wrapper/gradle-wrapper.properties
+          printf 'distributionSha256Sum=9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14\n' >> gradle/wrapper/gradle-wrapper.properties
 
-      - name: Upload Gradle Wrapper files
-        uses: actions/upload-artifact@v4
-        with:
-          name: gradle-wrapper-9.6.1
-          path: |
-            gradlew
-            gradlew.bat
-            gradle/wrapper/gradle-wrapper.jar
-            gradle/wrapper/gradle-wrapper.properties
-          if-no-files-found: error
+      - name: Verify committed Gradle Wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -x gradlew
+          test -f gradlew.bat
+          test -f gradle/wrapper/gradle-wrapper.jar
+          echo "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+          grep -Fq 'gradle-9.6.1-bin.zip' gradle/wrapper/gradle-wrapper.properties
+          grep -Fxq 'distributionSha256Sum=9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14' gradle/wrapper/gradle-wrapper.properties
+          ./gradlew --no-daemon --version
 
       - name: Build debug and run unit tests
         run: ./gradlew --no-daemon --stacktrace --info :app:assembleDebug :app:testDebugUnitTest :core:test
@@ -92,7 +99,7 @@ jobs:
             echo "Merged debug manifest was not found."
             exit 1
           fi
-          forbidden='com.google.android.gms.permission.AD_ID|com.android.vending.BILLING|com.google.android.gms.ads|com.google.firebase.analytics|com.appsflyer|com.adjust.sdk|com.facebook.appevents|com.unity3d.ads|com.applovin|com.ironsource|com.vungle'
+          forbidden='com.google.android.gms.permission.AD_ID|com.android.vending.BILLING|com.google.android.gms.ads|com.google.firebase.analytics|com.google.firebase.crashlytics|com.google.firebase.perf|com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE|com.appsflyer|com.adjust.sdk|com.facebook.appevents|com.unity3d.ads|com.applovin|com.ironsource|com.vungle'
           if grep -Eiq "$forbidden" "$manifest"; then
             echo "Forbidden monetization/attribution entry found in merged manifest:"
             grep -Ein "$forbidden" "$manifest"
@@ -106,7 +113,7 @@ jobs:
           set -euo pipefail
           mkdir -p build
           ./gradlew --no-daemon :app:dependencies --configuration debugRuntimeClasspath > build/rain-debug-runtime-dependencies.txt
-          forbidden='play-services-ads|ads-identifier|billingclient|firebase-analytics|appsflyer|adjust-android|facebook-android-sdk|unity-ads|applovin|ironsource|vungle'
+          forbidden='play-services-ads|ads-identifier|billingclient|firebase-analytics|firebase-crashlytics|firebase-perf|appsflyer|adjust-android|facebook-android-sdk|unity-ads|applovin|ironsource|vungle|installreferrer|branch-sdk|kochava|singular|appmetrica|mixpanel|amplitude|segment-analytics|flurry|matomo'
           if grep -Eiq "$forbidden" build/rain-debug-runtime-dependencies.txt; then
             echo "Forbidden monetization/attribution dependency found:"
             grep -Ein "$forbidden" build/rain-debug-runtime-dependencies.txt
@@ -128,8 +135,7 @@ jobs:
             if adb shell pm list packages | grep -Fxq "package:com.rain.browser"; then echo "RAIN was unexpectedly preinstalled on the clean emulator."; exit 1; fi
             adb install app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -n com.rain.browser/.MainActivity
-            attempt=0; while [ "$attempt" -lt 12 ]; do app_pid="$(adb shell pidof com.rain.browser | tr -d '\\r')"; if [ -n "$app_pid" ]; then break; fi; attempt=$((attempt + 1)); sleep 5; done
-            if [ -z "$app_pid" ]; then echo "RAIN process was not detected after 60 seconds."; echo "=== Activity state ==="; adb shell dumpsys activity activities; echo "=== Recent Android logcat ==="; adb logcat -d -t 3000; exit 1; fi
+            attempt=0; app_pid=""; while [ "$attempt" -lt 12 ]; do app_pid="$(adb shell pidof com.rain.browser | tr -d '\r')"; if [ -n "$app_pid" ]; then break; fi; attempt=$((attempt + 1)); sleep 5; done; if [ -z "$app_pid" ]; then echo "RAIN process was not detected after 60 seconds."; echo "=== Activity state ==="; adb shell dumpsys activity activities; echo "=== Recent Android logcat ==="; adb logcat -d -t 3000; exit 1; fi
             "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -F "package: name='com.rain.browser' versionCode='1' versionName='1.0.0'"
             "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -Fx "sdkVersion:'23'"
             "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -Fx "targetSdkVersion:'36'"
@@ -137,7 +143,7 @@ jobs:
           ANDROID_I_WANT_MY_TCG: "yes"
 
       - name: Commit verified Gradle Wrapper to main
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: success() && steps.generate-wrapper.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: bash
         run: |
           set -euo pipefail

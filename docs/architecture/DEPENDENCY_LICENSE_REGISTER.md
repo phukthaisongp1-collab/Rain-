@@ -119,3 +119,12 @@ CI run `53125514237` passed Gradle setup, Wrapper generation and checksum verifi
 | org.jetbrains.kotlin:kotlin-metadata-jvm | 2.5.0 | KSP processor path | Lets Hilt's annotation processor read metadata emitted by Kotlin 2.5.0; Kotlin project artifact under Kotlin license; include in dependency/SBOM audit. |
 
 CI validation is pending; the pinned dependency is not declared fully verified until `:app:assembleDebug`, unit tests and dependency checks pass.
+
+
+## 10. Preflight audit status (2027-01-01)
+
+- The pinned build toolchain is internally compatible: AGP 9.4.1 requires Gradle 9.6.0 or newer and JDK 17; Kotlin 2.5.0 supports Gradle 8.14–9.8.1 and AGP through 9.4.1. RAIN uses Gradle 9.6.1 and JDK 17. Do not change these pins based only on the earlier minSdk/metadata errors.
+- CI run 53137307345 completed the debug build, app unit-test task, core unit-test task, merged-manifest exclusion scan and runtime dependency exclusion scan successfully. The emulator first-launch step had not completed at the time of this audit, so this run is not a full WO-01 pass.
+- Build success does not close the dependency license/provenance gate. Exact license identifiers, upstream license URLs, NOTICE/COPYING obligations, transitive dependency review and a generated SBOM/license report remain outstanding for the selected dependency set.
+- The CI exclusion patterns were expanded to include additional common analytics, crash-reporting, attribution and install-referrer artifacts. These automated scans are defense-in-depth, not a substitute for the required complete dependency/license inventory.
+- Official compatibility references: https://developer.android.com/build/releases/agp-9-4-0-release-notes ; https://kotlinlang.org/docs/gradle-configure-project.html ; https://kotlinlang.org/docs/whatsnew25.html.

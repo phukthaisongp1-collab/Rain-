@@ -20,8 +20,8 @@
 
 | Work order | Status | Evidence / remaining gate |
 |---|---|---|
-| WO-01 | In progress | CI run 53135349648 passed build/tests and both monetization exclusion scans, then installed the APK and started MainActivity; no app PID was detected after the fixed 3-second wait. No crash cause established. Workflow now polls up to 60 seconds and captures full Activity state/unfiltered logcat if absent (commit 3140f8c96974467587782ddc1fd1e4cce02bcaa1). Awaiting diagnostic rerun; wrapper JAR commit and clean-checkout verification remain pending. |
-| WO-02 | In progress | Core result/error types, SafeUrl, shared models, contracts, download state machine and unit tests added. CI compile/test result pending. |
+| WO-01 | In progress | Preflight recheck: CI run 53137307345 passed debug build, app/core unit-test tasks and both monetization exclusion scans; first-launch step was still running when the audit found that app_pid was assigned and checked in separate runner shells. The smoke-test command is now kept in one shell invocation. The generated wrapper artifact 18399629279 was inspected; wrapper JAR SHA-256 matches the pinned value. The workflow now generates the wrapper only when absent, verifies the committed wrapper on every run, and commits it once after a successful first run. A subsequent clean-checkout run must pass before WO-01 closes. |
+| WO-02 | In progress | Core result/error types, SafeUrl, shared models, contracts, download state machine and unit tests are present. CI run 53137307345 completed the app/core build and unit-test tasks successfully. WO-02 acceptance remains incomplete: app composition, Hilt bindings, navigation shell and contract coverage are not yet complete; execution is sequenced after WO-01 acceptance. |
 | WO-03 | Not started | Browser implementation |
 | WO-04 | Not started | Provider/extractor adapters |
 | WO-05 | Not started | Media3 player/session |

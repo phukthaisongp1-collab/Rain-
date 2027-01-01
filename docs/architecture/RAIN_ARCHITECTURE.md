@@ -272,7 +272,7 @@ Request permissions only at the moment a user invokes the feature that needs the
 | SAF URI grant | User-selected folders/files | User action only; persist grant only while feature needs it |
 
 Security requirements:
-- HTTPS by default; cleartext disabled.
+- HTTPS is the default for provider/internal network clients. Cleartext is permitted only for user-visible browser navigation and explicitly user-initiated browser-originated transfers; provider/internal clients must enforce HTTPS unless a documented exception is approved.
 - No advertising ID, tracking SDK or third-party analytics.
 - No raw Cookie/Authorization/Token/Referer in core events, database task records, logs or crash reports.
 - Redact URLs with sensitive query parameters.
