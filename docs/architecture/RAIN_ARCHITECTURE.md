@@ -359,3 +359,15 @@ R4 is complete when:
 - The dependency/provenance gate for every selected library is documented.
 
 **Current R4 state:** Architecture baseline drafted. No implementation or build has been performed.
+
+
+## 12. Platform references
+
+The background-execution choices above follow the Android platform guidance:
+- [Foreground service changes](https://developer.android.com/develop/background-work/services/fgs/changes): Android 15 adds dataSync foreground-service duration restrictions; Android 16 applies job quotas to jobs started from foreground services.
+- [User-initiated data transfer jobs](https://developer.android.com/develop/background-work/background-tasks/uidt): API 34+ JobScheduler path for long-running user-started downloads with visible progress.
+- [Data transfer background-task options](https://developer.android.com/develop/background-work/background-tasks/data-transfer-options): WorkManager for deferrable work and UIDT for user-started long transfers.
+- [AndroidX Media3 releases](https://developer.android.com/jetpack/androidx/releases/media3): Media3 is the AndroidX home for ExoPlayer and MediaSession integration.
+- [Media3 ExoPlayer setup](https://developer.android.com/media/media3/exoplayer/hello-world): lifecycle expectations for creating, preparing and releasing the player.
+
+These are design references, not substitutes for API-level instrumentation tests against the target SDK and supported Android versions.
