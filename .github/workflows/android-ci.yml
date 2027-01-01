@@ -140,6 +140,7 @@ jobs:
             "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -F "package: name='com.rain.browser' versionCode='1' versionName='1.0.0'"
             "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -Fx "sdkVersion:'23'"
             "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -Fx "targetSdkVersion:'36'"
+            ./gradlew --no-daemon connectedDebugAndroidTest
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
 
