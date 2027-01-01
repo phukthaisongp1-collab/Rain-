@@ -21,9 +21,9 @@ tasks.register("verifyCoreDependencyBoundary") {
 
     doLast {
         val forbiddenImports = listOf(
-            Regex("""^\\s*import\\s+android(\\.|\\s)"""),
-            Regex("""^\\s*import\\s+androidx(\\.|\\s)"""),
-            Regex("""^\\s*import\\s+com\\.rain\\.(browser|feature)(\\.|\\s)""")
+            Regex("""^\s*import\s+android(\.|\s)"""),
+            Regex("""^\s*import\s+androidx(\.|\s)"""),
+            Regex("""^\s*import\s+com\.rain\.(browser|feature)(\.|\s)""")
         )
         val violations = fileTree("src") {
             include("**/*.kt")
@@ -38,7 +38,7 @@ tasks.register("verifyCoreDependencyBoundary") {
         }
 
         check(violations.isEmpty()) {
-            "Core dependency boundary violations found:\\n${violations.joinToString("\\n")}"
+            "Core dependency boundary violations found:\n${violations.joinToString("\n")}"
         }
     }
 }
