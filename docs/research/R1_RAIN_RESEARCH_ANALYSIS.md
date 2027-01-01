@@ -228,3 +228,51 @@ No code has been reused from the prototype in this R1 pass.
 - Inspected class declarations and method indexes for the named first-party entry-point classes.
 - Read the bundled BrowserActivity and ThemableBrowserActivity report summaries.
 - No Android build, app installation, runtime test, network trace, or interactive behavior test was run.
+
+
+## 14. Additional source-path tracing and refined findings
+
+### Browser composition and interaction surface
+
+Direct inspection of `activity/BrowserActivity.java` and `defpackage/qg3.java` shows:
+
+- `MainActivity` is a thin subclass of `BrowserActivity`.
+- `BrowserActivity.onCreate()` inflates `R.layout.activity_main`, installs the app toolbar and bottom navigation, initializes the content frame and browser UI, and creates a `y70` browser/tab coordinator.
+- The browser screen exposes back, forward, new-tab, copy-link, home, settings, help, tab-count, search/address, and download-fab controls.
+- The bottom navigation contains download-related menu destinations (progress and finished indicators are present in the view setup).
+- `qg3` inflates `R.layout.lightning_view`, hosts a `te5` WebView inside `home_root`, and provides a home-page/search-entry surface with website shortcut grid and help/feedback entry points.
+- `te5` extends Android `WebView`; its scroll/touch callbacks invoke URL-based processing routines. It reads several preference/configuration values and may load configured URLs when current URL matches internal predicates. Those routines need careful security review; their exact intent is not assumed from obfuscated names.
+- `BrowserActivity` handles custom fullscreen content through `WebChromeClient.CustomViewCallback` and maintains a `ValueCallback` field, indicating browser fullscreen/file-selection integration points. The exact file chooser path was not confirmed in this pass.
+- The BrowserActivity source contains cookie access via `CookieManager`, including passing cookies into a worker/event flow. This is relevant to media extraction but requires privacy/security review before any design reuse.
+
+### Download and media-discovery path
+
+- BrowserActivity contains a download floating action button, a “no found” state, a parsing indicator, and a video-count label. It also handles multiple EventBus event types and has a method that receives a URL plus a list of candidate media records.
+- `twelve.activity.ParseDownloadActivity` is a dedicated parsing/download-result UI and listens for multiple EventBus events.
+- `old.activity.DownloadActivity` is a separate download-management screen with tabs/fragments and lifecycle/event handling.
+- `old.activity.WebDownloadActivity` handles a web download detail/progress view.
+- `service.NotifyService` builds and updates Android notifications and exposes actions leading back into Browser/Download and social-saver activities.
+- `service.NotificationWorker` is a WorkManager CoroutineWorker. The exact scheduling and transfer implementation still requires tracing into referenced obfuscated classes.
+- The manifest declares a first-party `industries.deepthought.core.service.DownloadService` and a separate FileDownloader service family. This suggests multiple transfer mechanisms/dependencies; ownership and actual usage need targeted call tracing.
+
+### Playback path
+
+- `BasePlayerActivity` is a shared AppCompat player activity with lifecycle, configuration, key, activity-result, and state-save handling.
+- `VideoPlayerActivity` extends `BasePlayerActivity`, handles click/event callbacks, and is a dedicated video-player screen.
+- `AcePlayerActivity` extends a third-party player activity (`com.inshot.xplayer.activities.PlayerActivity`) and imports FFmpegKit configuration. This is a separate playback implementation candidate.
+- `BasePlayerActivity` imports custom `XVideoView` and playlist bean types. The archive therefore contains more than one player stack; RAIN should consolidate behavior rather than blindly port both.
+- The archive also includes image/audio preview activities and player-folder/gallery screens.
+
+### Manifest/component footprint
+
+The decoded manifest contains 113 activity declarations, 20 service declarations, 9 receiver declarations, 11 provider declarations, and 15 metadata declarations. Many are third-party SDK components. First-party activities include the browser, settings, history/bookmarks, download screens, player screens, image/audio previews, folder selection, and social/status-saver screens. A normalized first-party/third-party manifest table is still required before implementation.
+
+### Search for paid-tier and purchase flows
+
+A static keyword scan across text files in the decompiled archive found occurrences of `premium`, `vip`, `subscription`, `purchase`, `payment`, `billingclient`, and `paywall`, but inspection of paths shows most hits are in third-party/obfuscated SDK material. No matching `premium`, `vip`, `subscription`, `purchase`, `billingclient`, or `paywall` strings were found in the app-owned Java package `videoplayer.videodownloader.downloader`; one generic `payment` occurrence is in generated `R.java`. This is a static-source result, not proof that no runtime or remotely-configured paid flow exists. Advertising/attribution integrations are definitely present and excluded from RAIN.
+
+## 15. R1 completion assessment
+
+R1's archive/static-source analysis deliverable is complete to the extent supported by the supplied decompilation. The archive structure, app identity, key first-party component families, browser composition, download/player entry points, manifest footprint, ad SDK presence, and provisional capability inventory have been documented. Unresolved areas are explicitly listed rather than treated as verified.
+
+**Important boundary:** No emulator/device runtime session, network capture, or original Gradle project was available/performed in this analysis. Therefore R1 does not certify runtime behavior, successful builds, exact extractor compatibility, or all site-specific support. Those are follow-up validation requirements for RAIN's implementation and integration acceptance, not claims made by this static reverse-engineering report.
