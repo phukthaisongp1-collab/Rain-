@@ -414,3 +414,36 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Gradle Wrapper was generated and uploaded by CI, but is not yet committed in the repository.
 - No successful app build, unit-test suite, emulator/device installation, legacy app upgrade, signing-certificate comparison, or database migration test has been demonstrated.
 - WO-01 remains In progress. RAIN 1.0.0 is not yet ready for release.
+
+
+## 24. Owner correction — RAIN is a genuinely new application and repository (2027-01-01, Asia/Bangkok)
+
+**Owner clarification and verified repository evidence**
+- Owner explicitly confirmed that RAIN is genuinely new, created today, and has no previous RAIN app, source tree, installed base, signing identity or database carried over from an earlier project.
+- GitHub repository metadata for `phukthaisongp1-collab/Rain-` reports `created_at = 2027-01-01T07:03:38Z` (14:03:38 Thailand time), default branch `main`, and no releases at the time of inspection.
+- The repository creation timestamp and commit history independently confirm creation on 2027-01-01. The current repository must be treated as the sole RAIN project source of truth.
+
+**Correction to prior assumptions**
+- Earlier R4/R5 notes incorrectly carried forward a legacy installed-app assumption: upgrade from versionCode 10, target versionCode 11, preserving an old signing certificate/keystore, and auditing an old Room database. These assumptions are withdrawn and superseded by this entry.
+- `com.rain.browser` remains the Application ID selected for this new app, not an identity being preserved from an old app.
+- The first product release remains `versionName 1.0.0`; the initial Android `versionCode` is `1`.
+- No upgrade-over-install test, old app signing comparison, old database migration, or old app data preservation requirement applies.
+- RAIN must create its own signing identity for a future approved release; no unrelated signing material may be reused.
+
+**Changes made to align the repository**
+- `app/build.gradle.kts`: set initial `versionCode = 1` while retaining `versionName = 1.0.0`, `applicationId = com.rain.browser`, minSdk 23 and SDK 36 baseline.
+- `docs/architecture/RAIN_ARCHITECTURE.md`: replaced legacy identity/database/upgrade assumptions with new-app and first-install requirements.
+- `docs/DEVELOPMENT_PLAN.md`: corrected WO-01 status narrative to clean build and first-install verification.
+- `docs/WORK_ORDERS.md`: replaced installed-base inspection and upgrade acceptance with new-app identity, clean-install and first-run acceptance.
+- `docs/architecture/R4_EXIT_CHECKLIST.md`: corrected carried-forward R5 gates to first-install validation.
+
+**Verification and current gates**
+- Repository metadata was retrieved directly from GitHub API; repository creation time is an API-reported fact.
+- App build configuration and all changed documentation were fetched from GitHub `main` before editing. Re-fetch after commits to verify final state.
+- WO-01 remains in progress. CI build/test, committed Gradle Wrapper, clean installation, manifest scan and dependency/license checks remain to be completed.
+- Existing CI failure remains: DataStore 1.3.0 minSdk 24; catalog is pinned to 1.2.1 and awaits CI validation. Do not raise minSdk to 24 solely to bypass this issue.
+
+**Handoff**
+- Treat RAIN as a greenfield Android app and this repository as created 2027-01-01.
+- Keep `versionName 1.0.0` and initial `versionCode 1` unless the owner approves a later release increment.
+- Do not reintroduce legacy upgrade, signing, keystore, package or database assumptions.
