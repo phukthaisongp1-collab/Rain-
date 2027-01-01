@@ -15,7 +15,7 @@ android {
         applicationId = "com.rain.browser"
         minSdk = 23
         targetSdk = 36
-        versionCode = 11
+        versionCode = 1
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
