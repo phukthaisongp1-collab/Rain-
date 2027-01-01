@@ -183,3 +183,57 @@ No code has been reused from this archive.
 - Inspected first-party MainActivity, SearchFragment, VideoDetailFragment, PlayerService, PlayQueueActivity, DownloadActivity, DownloadDialog, network manager, StoredFileHelper, DownloadManagerService, App, and VipActivity source declarations.
 - Identified the extractor package and SABR/UMP source classes.
 - No build, installation, runtime interaction, network capture, unit test, or instrumentation test was run.
+
+
+## 11. Additional source tracing and refined findings
+
+### Extractor engine implementation
+
+- `org.factor.kju.extractor.serv.extractors.KiwiStreamExtractor` is a concrete extractor implementation extending the package's stream-extractor base class.
+- Its decompiled source imports Rhino JavaScript engine APIs (`org.mozilla.javascript.Context`, `Function`, and `ScriptableObject`) alongside stream/format models and network/HTTP types. This is evidence that the implementation includes JavaScript execution as part of its extraction/decryption workflow; the exact script inputs and execution boundary require security review.
+- The source has explicit handling for age restriction, unavailable content, geographic restriction, paid content, private content, and parsing errors.
+- The archive has 163 extractor-package Java files, but many service-specific implementations appear to be absent, folded into the custom Kiwi extractor, or represented by obfuscated/dependency code. The service coverage must not be inferred from package count. The exact upstream source and supported platforms remain unverified.
+- The use of Rhino means RAIN must treat extracted scripts and remote metadata as untrusted input, isolate execution, constrain resources, and avoid exposing app secrets or privileged APIs to the JS runtime.
+
+### Search and detail flow
+
+- `SearchFragment` contains query entry/editor callbacks, focus and keyboard handling, asynchronous result callbacks, result interaction, and an extraction call that can throw `ExtractionException`.
+- `VideoDetailFragment` is a central workflow coordinator: it consumes extractor stream objects, handles stream-related UI, creates/updates player queue entries, and exposes download-related operations.
+- This establishes a high-level flow: search/query → result list → video detail → stream selection → player queue/service or download dialog. Exact request URLs, pagination cursors, and mapping fields still require tracing into the obfuscated network/extractor collaborators.
+
+### Player and adaptive streaming
+
+- `PlayerService` is declared as a foreground media-playback service and implements create/start/destroy/task-removed lifecycle callbacks.
+- `PlayQueueActivity` has seek/progress tracking and queue interaction methods.
+- The `player/abr/v2` package contains explicit SABR/UMP session, segment-store, media-assembly, response-processing, segment-location, and track-reader classes. This is a substantial implementation surface, not merely a generic ExoPlayer wrapper.
+- The exact media engine version and how SABR is integrated into its data-source/track pipeline remain to be established. No claim of successful playback or current YouTube compatibility is made.
+
+### Download and file output
+
+- `DownloadDialog` has a stream-selection adapter, service connection callbacks, progress controls, and methods that accept a `StoredFileHelper` and Android `Uri`.
+- `DownloadManagerService` is a separate service under `us.shandian.giga.service`; the manifest declares it with foreground-service type `dataSync`.
+- `StoredFileHelper` references Android document-provider and storage APIs, including `DocumentsContract`, which indicates support for URI/document-tree based output in addition to legacy filesystem paths.
+- This source suggests a distinct download manager from RAIN-Research's browser media-detection flow. RAIN's unified design should preserve both workflows: browser-originated media downloads and extractor-selected stream downloads, while implementing one coherent transfer/storage engine.
+
+### Monetization code confirmed in app-owned package
+
+A focused scan of the first-party `by.green.tuber` Java sources found:
+- VIP-related references in `VipActivity`, `DialogShareVip`, home/account and other UI classes.
+- Billing/purchase references in `StopAdsActivity` and `MainActivity`.
+- Ad-related references in `DefaultHomeFragment`, network/utility classes, `StopAdsFragment`, and other screens.
+- Manifest declares `com.android.vending.BILLING`, Google Mobile Ads, Yandex Mobile Ads, ad identifier and AdServices permissions, plus VIP/StopAds activities and resources.
+
+Therefore these are not merely third-party transitive SDK declarations: the app-owned source has explicit ad/VIP/purchase integration points. They are excluded from RAIN. The functional free portions of search, detail, player, queue, and download must be separated from monetization UI rather than discarded wholesale.
+
+### Storage and transport security
+
+- The manifest sets `usesCleartextTraffic=true`; RAIN should not copy this global allowance.
+- Legacy external-storage permissions and `requestLegacyExternalStorage=true` are declared. RAIN should use scoped storage and the Storage Access Framework where appropriate.
+- `SYSTEM_ALERT_WINDOW`, package-delete, boot receiver, and broad background-service permissions are also present; each must be justified independently before inclusion.
+- The archive contains an RxJava Apache-2.0 copyright notice and jsoup README, but this is not a complete dependency license inventory. The extractor's provenance/license is still unknown.
+
+## 12. Current R2 assessment
+
+R2 is **in progress**. The archive inventory, manifest baseline, primary feature/component map, first-party monetization presence, extractor/JavaScript engine evidence, SABR/UMP class inventory, and download/storage entry points are documented. The main remaining work is tracing exact data contracts and collaborator implementations, identifying extractor upstream provenance and service coverage, and auditing dependencies/network/privacy behavior.
+
+No runtime behavior, live extraction, playback, download, or build compatibility has been validated. Those remain explicitly unverified.
