@@ -64,3 +64,17 @@ jobs:
 
       - name: Build debug and run unit tests
         run: gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest
+
+      - name: Generate verified Gradle Wrapper files
+        run: gradle --no-daemon wrapper --gradle-version 9.6.1 --distribution-type bin
+
+      - name: Upload Gradle Wrapper files
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-wrapper-9.6.1
+          path: |
+            gradlew
+            gradlew.bat
+            gradle/wrapper/gradle-wrapper.jar
+            gradle/wrapper/gradle-wrapper.properties
+          if-no-files-found: error
