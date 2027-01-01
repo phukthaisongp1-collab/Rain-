@@ -704,3 +704,27 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - WO-02: In progress; CI validation is green, one explicit acceptance item remains.
 - WO-03: Not started; do not begin before WO-02 acceptance is complete.
 - No official APK or release was created or published.
+
+
+## 40. WO-02 — add a real feature-package Core contract consumer (2027-01-02, Asia/Bangkok)
+
+**Objective and starting state**
+- Continued WO-02 on `main` after CI run `53168296437` passed the existing build, unit, boundary, clean-install and Compose instrumentation checks.
+- The only remaining written acceptance item was compilation of a feature-package consumer against :core contracts. The architecture explicitly keeps initial feature packages under `:app`; separate Gradle feature modules are deferred until their APIs stabilize.
+
+**Inspection and implementation**
+- Re-read the current :core `BrowserGateway` contract, browser tab models, `SafeUrl`, `AppResult`, the architecture package layout and the Android CI workflow.
+- Added `app/src/main/kotlin/com/rain/browser/feature/browser/domain/BrowserTabCommands.kt`.
+- The class consumes the existing `BrowserGateway` contract, exposes its `StateFlow<List<BrowserTab>>`, and delegates `open` and `navigate` using the existing typed models/results.
+- Kept the class free of WebView, Android Context, storage, provider logic, fake gateway implementations and fabricated feature behavior. No Core API, architecture, Gradle module layout, dependency, application identity or release setting was changed.
+- Source commit: `5ede8175660f48b1bdb7d5094faafad40331dbc0`.
+
+**Validation status**
+- Static review confirms the consumer is under the architecture-approved `:app/feature/browser/domain` package and imports only the existing :core contracts/models/results plus Kotlin Flow.
+- A new Android CI run is required on the source commit to prove Kotlin compilation of this consumer and rerun all existing WO-02 checks. Do not mark WO-02 Complete until that run concludes successfully.
+- The previous full evidence remains CI run `53168296437`: wrapper verification, app/core build and unit tests, Core dependency-boundary test, manifest/runtime monetization exclusion scans, API 36 clean install/launch, APK metadata assertions and connected Compose navigation instrumentation all passed.
+
+**Current status and handoff**
+- WO-02 remains In progress pending the new CI run.
+- WO-03 remains Not started; do not begin browser engine implementation before WO-02 acceptance closes.
+- No official APK or release was created or published.
