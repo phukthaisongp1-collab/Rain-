@@ -19,7 +19,7 @@
 
 | Work order | Status | Evidence / remaining gate |
 |---|---|---|
-| WO-01 | In progress | Gradle modules, version catalog, manifest and Compose shell exist. WebKit is being pinned to the last minSdk-23-compatible line; clean debug build/test, committed/verified wrapper, installed-base manifest/signing/database audit remain pending. |
+| WO-01 | In progress | Gradle modules, version catalog, manifest and Compose shell exist. WebKit is pinned to 1.15.0 (the stable minSdk-23-compatible line); clean debug build/test, committed/verified wrapper, installed-base manifest/signing/database audit remain pending. |
 | WO-02 | In progress | Core result/error types, SafeUrl, shared models, contracts, download state machine and unit tests added. CI compile/test result pending. |
 | WO-03 | Not started | Browser implementation |
 | WO-04 | Not started | Provider/extractor adapters |
