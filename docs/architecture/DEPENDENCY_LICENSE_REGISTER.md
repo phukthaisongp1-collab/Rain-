@@ -69,7 +69,7 @@ Versions were checked against official release documentation on 2027-01-01. Thes
 | Compose BOM | 2026.06.00 | Stable BOM; avoids Compose UI 1.12.1 which requires compileSdk 37 |
 | Hilt | 2.61 | Current Dagger/Hilt release in official setup documentation |
 | Room 3 | 3.0.3 | Stable Room 3 release; use androidx.room3 artifacts and KSP compiler |
-| DataStore | 1.3.0 | Stable release |
+| DataStore | 1.2.1 | Stable release line before 1.3.0; selected to retain minSdk 23 |
 | WorkManager | 2.11.2 | Retains API 23 minSdk compatibility; 2.12.0 raises minSdk to API 24 |
 | Media3 | 1.11.1 | Stable ExoPlayer/MediaSession release |
 | WebKit | 1.15.0 | Last stable AndroidX WebKit line with minSdk 23 support; 1.16.0+ requires API 24 |
@@ -96,3 +96,8 @@ If any version fails dependency resolution or introduces an incompatible transit
 ## 6. WO-01 compatibility correction — AndroidX WebKit
 
 On 2027-01-01, CI run `53124039648` failed during `:app:processDebugMainManifest` because `androidx.webkit:webkit:1.18.0` declares `minSdk 24`, while the RAIN application must retain `minSdk 23`. Official AndroidX release notes identify 1.15.0 as the release that raises WebKit minSdk to 23 and 1.16.0 as the release that raises it to 24. Therefore pin WebKit to `1.15.0`; do not raise the app minSdk. This is a compatibility pin, not an endorsement of 1.16+ APIs. Revisit only if the product's Android 6 support requirement changes.
+
+
+## 7. WO-01 compatibility correction — AndroidX DataStore
+
+CI run `53125514237` passed Gradle setup, Wrapper generation and checksum verification, then failed during manifest merge because `androidx.datastore:datastore-core-android:1.3.0` declares minSdk 24. RAIN retains minSdk 23. Pin DataStore to stable `1.2.1` (official AndroidX release notes list it as the stable release) pending CI confirmation of the resolved artifact's manifest compatibility. Do not use `tools:overrideLibrary` and do not raise minSdk merely to bypass manifest validation. Official release notes: https://developer.android.com/jetpack/androidx/releases/datastore.
