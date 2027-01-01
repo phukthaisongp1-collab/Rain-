@@ -15,6 +15,20 @@
 - Every work order must include automated tests and a Work Log entry with exact evidence.
 - A feature is complete only after its end-to-end acceptance tests pass.
 
+## Current execution status
+
+| Work order | Status | Evidence / remaining gate |
+|---|---|---|
+| WO-01 | In progress | Gradle modules, version catalog, manifest, Compose shell and debug CI added. Successful build, verified Gradle Wrapper, installed-base manifest/signing/database audit remain pending. |
+| WO-02 | In progress | Core result/error types, SafeUrl, shared models, contracts, download state machine and unit tests added. CI compile/test result pending. |
+| WO-03 | Not started | Browser implementation |
+| WO-04 | Not started | Provider/extractor adapters |
+| WO-05 | Not started | Media3 player/session |
+| WO-06 | Not started | Unified download engine |
+| WO-07 | Not started | Room persistence and library |
+| WO-08 | Not started | Social saver/settings/notifications |
+| WO-09 | Not started | Integration/security/parity acceptance |
+
 ## Execution order
 
 | ID | Work order | Main output | Depends on |
