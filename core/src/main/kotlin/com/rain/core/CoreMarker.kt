@@ -1,7 +1,7 @@
 package com.rain.core
 
 /**
- * Confirms the pure Kotlin core module is included in the application build.
- * Public contracts are added in the next implementation work order.
+ * Marks the root package for the pure Kotlin core module.
+ * Public contracts and shared models live in the contract and model subpackages.
  */
 internal object CoreMarker
