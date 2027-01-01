@@ -20,7 +20,7 @@
 
 | Work order | Status | Evidence / remaining gate |
 |---|---|---|
-| WO-01 | In progress | Gradle modules, version catalog, manifest and Compose shell exist. WebKit is pinned to 1.15.0 (the stable minSdk-23-compatible line); clean debug build/test, committed/verified wrapper, clean-checkout build/test and first-install validation remain pending. CI run 53125514237 verified Wrapper generation/checksum but then found DataStore 1.3.0 requires minSdk 24; catalog now pins 1.2.1 pending CI validation. Repository creation metadata confirms this is a new repository created 2027-01-01; no installed-base upgrade or legacy signing/database audit applies. |
+| WO-01 | In progress | Gradle modules, version catalog, manifest and Compose shell exist. WebKit is pinned to 1.15.0 (the stable minSdk-23-compatible line); clean debug build/test, committed/verified wrapper, clean-checkout build/test and first-install validation remain pending. CI run 53126527896 reached Hilt compilation and exposed Kotlin metadata 2.5.0 vs reader 2.4.0; the KSP-scoped metadata dependency fix is now applied. CI run 53125514237 verified Wrapper generation/checksum but then found DataStore 1.3.0 requires minSdk 24; catalog now pins 1.2.1; CI run 53126527896 passed manifest processing and reached Hilt compilation. Repository creation metadata confirms this is a new repository created 2027-01-01; no installed-base upgrade or legacy signing/database audit applies. |
 | WO-02 | In progress | Core result/error types, SafeUrl, shared models, contracts, download state machine and unit tests added. CI compile/test result pending. |
 | WO-03 | Not started | Browser implementation |
 | WO-04 | Not started | Provider/extractor adapters |
