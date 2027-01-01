@@ -535,3 +535,12 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Corrected the previous run diagnosis: API 36 emulator did boot successfully under TCG after approximately 15 minutes. The actual failure was shell parsing in the smoke-test script: the runner executed each script line in a separate `/usr/bin/sh -c` invocation, so multi-line `if ... then ... fi` blocks were split and failed with `Syntax error: end of file unexpected (expecting "fi")`. This was a CI workflow defect, not legacy app code or an app crash.
 - Updated the two conditional checks to single-line POSIX shell commands. Workflow fix commit: `3f4030dad1c0ac1b6ffa757d4929498ea4844704`.
 - A fresh CI run is required to verify the shell fix, install the debug APK, launch `com.rain.browser/.MainActivity`, confirm the process remains alive, and verify package metadata. WO-01 remains open until that succeeds and the verified Gradle Wrapper JAR is committed and clean-checkout build is demonstrated.
+
+
+## 31. WO-01 — correct package metadata smoke check (2027-01-01, Asia/Bangkok)
+
+- CI run `53133369542` completed with failure after all build tasks, App/Core unit tests, merged-manifest exclusion scan, runtime dependency exclusion scan, clean emulator boot, APK installation, and app process-alive check passed.
+- The remaining failure was the metadata assertion: `dumpsys package` output did not match the assumed combined regex. The emulator log also showed `am start -W` reporting a timeout even though the app process remained alive; the smoke test now uses a non-blocking launch followed by the existing process check.
+- Replaced the brittle dumpsys regex with three independent checks against the built APK's Android badging using the pinned Build Tools 36.0.0 `aapt`: exact package/versionCode/versionName, minSdk 23, and targetSdk 36. The install and process checks still prove that the same APK installs and launches on a clean API 36 emulator.
+- Workflow fix committed on `main`: `57daf87c9fb98db3c14ba5360a305ebbd2f5107f`.
+- This is a targeted workflow correction; no application source, architecture, dependency, or project scope was changed. CI rerun is required. WO-01 remains In progress; wrapper JAR commit and clean-checkout verification are still outstanding.
