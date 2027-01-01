@@ -303,3 +303,47 @@ This is stronger evidence than a generic “download dialog exists”: the proto
 The decompiled service class comments identify this as a Kju extractor implementation (`KiwiService`, `KiwiStreamExtractor`) but do not identify an authoritative upstream repository URL, exact source version, or license for the modified extractor. The archive's `META-INF/COPYRIGHT` is an RxJava Apache-2.0 notice and `META-INF/README.md` describes jsoup under MIT; neither establishes the license of the Kju extractor itself.
 
 **Reuse decision:** Do not copy or redistribute the decompiled extractor source into RAIN until its origin, exact version, license, and modifications are independently verified. Treat it as behavioral research only for now.
+
+
+## 18. Player lifecycle and persistence schema — additional source evidence
+
+### Player service lifecycle
+
+Direct inspection of `PlayerService` confirms:
+
+- `onCreate()` initializes the playback controller and player dependencies.
+- `onStartCommand()` reads a serialized queue reference from intent extra `play_queue_key` and player mode from `player_type`, then configures the appropriate player implementation.
+- It handles `android.intent.action.MEDIA_BUTTON` and stops itself when no active player/queue is available.
+- `onDestroy()` releases the player controller.
+- `onTaskRemoved()` conditionally tears down the player process/controller.
+- The service imports ExoPlayer APIs and the Kju extractor; the manifest declares it as foreground media playback.
+
+This establishes a service-owned playback lifecycle with explicit queue handoff and player-type selection. The complete media-session/notification/audio-focus policy still requires deeper tracing.
+
+### Room database schema
+
+`AppDatabase_Impl` is a generated Room implementation (schema version 4) and creates these core tables:
+
+- `subscriptions` with service ID, URL, name, avatar, subscriber count, and description.
+- `search_history` with creation date, service ID, and search term.
+- `streams` with service ID, URL, title, stream type, duration, uploader, thumbnail, view count, and upload date metadata.
+- `stream_history` and `stream_state` for playback history and progress.
+- `playlists` and `playlist_stream_join` for local playlists and ordered stream membership.
+- `remote_playlists` for extractor-provided playlists.
+- `feed`, `feed_group`, `feed_group_subscription_join`, and `feed_last_updated` for subscription feeds and grouping.
+
+The schema demonstrates durable search/history, playback-resume, playlists, subscriptions, and feed organization. RAIN should preserve the user-visible data workflows without copying GreenTuber's monetization or account gating. A full entity/DAO mapping and migration policy remain to be designed in R4.
+
+## 19. R2 static-source completion boundary
+
+The static-source research deliverable now covers archive inventory, app identity, component structure, service registry, search routing, detail/stream selection, player service lifecycle, SABR/UMP classes, download track selection, SAF-oriented file handling, Room persistence schema, monetization exclusion surfaces, and known license/provenance blockers.
+
+The following remain explicitly **unverified**, and must not be represented as passed:
+- Live extractor endpoint/service compatibility and current supported sources.
+- Actual runtime search, player, SABR, and download behavior.
+- Complete media-session, audio-focus, notification, and worker scheduling semantics.
+- Exact Kju upstream source/version/license and all transitive dependency licenses.
+- Full endpoint/telemetry/account privacy assessment.
+- Device-specific storage and foreground-service behavior.
+
+R2 static-source analysis can be closed with these limitations recorded. Runtime verification belongs to the later RAIN implementation/integration acceptance plan; it is not possible to infer a successful runtime from decompiled source alone.
