@@ -41,7 +41,7 @@
 | SEC-09 | Ad/analytics SDK collects identifiers or data | Privacy and product-rule violation | No ad/attribution/analytics SDKs; merged-manifest/dependency/runtime scans | Dependency and network audit |
 | SEC-10 | Social saver copies logged-in session cookies | Account compromise/platform-policy violation | Do not port prototype cookie scraping; public/authorized content only unless separately reviewed | Source scan and social workflow tests |
 | SEC-11 | Background work exceeds OS limits | Interrupted downloads, playback or battery drain | UIDT for eligible user transfers; WorkManager for deferrable work; mediaPlayback service only for playback | Android API 33–36 lifecycle tests |
-| SEC-12 | Update migration destroys user data | Loss of history/downloads/settings | Preserve package/signing identity; additive migrations; upgrade tests | Install-over-base and database migration evidence |
+| SEC-12 | Future update migration destroys user data | Loss of history/downloads/settings | Stable RAIN application identity; additive migrations; migration tests using RAIN-created datasets | Fresh-install persistence tests now; migration evidence before future updates |
 
 ## 4. Privacy requirements
 
