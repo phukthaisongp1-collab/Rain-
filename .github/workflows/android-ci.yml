@@ -127,11 +127,12 @@ jobs:
             set -euo pipefail
             if adb shell pm list packages | grep -Fxq "package:com.rain.browser"; then echo "RAIN was unexpectedly preinstalled on the clean emulator."; exit 1; fi
             adb install app/build/outputs/apk/debug/app-debug.apk
-            adb shell am start -W -n com.rain.browser/.MainActivity
+            adb shell am start -n com.rain.browser/.MainActivity
             sleep 3
             if ! adb shell pidof com.rain.browser >/dev/null; then echo "RAIN process did not remain alive after first launch."; adb logcat -d -t 2000 | grep -E "FATAL EXCEPTION|AndroidRuntime" || true; exit 1; fi
-            package_info="$(adb shell dumpsys package com.rain.browser)"
-            echo "$package_info" | grep -E "versionCode=1|minSdk=23|targetSdk=36|versionName=1.0.0"
+            "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -F "package: name='com.rain.browser' versionCode='1' versionName='1.0.0'"
+            "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -Fx "sdkVersion:'23'"
+            "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -Fx "targetSdkVersion:'36'"
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
 
