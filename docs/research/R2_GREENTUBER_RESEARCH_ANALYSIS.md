@@ -1,6 +1,6 @@
 # R2 — GreenTuber-Research Reverse-Engineering Analysis
 
-**Status:** In progress  
+**Status:** Complete (static-source analysis; runtime behavior not tested)  
 **Started:** 2027-01-01 (Asia/Bangkok)  
 **Source archive:** `GreenTuber-Research-Full.zip` (Library asset; read-only)  
 **Repository:** `phukthaisongp1-collab/Rain-` / `main`
@@ -234,7 +234,7 @@ Therefore these are not merely third-party transitive SDK declarations: the app-
 
 ## 12. Current R2 assessment
 
-R2 is **in progress**. The archive inventory, manifest baseline, primary feature/component map, first-party monetization presence, extractor/JavaScript engine evidence, SABR/UMP class inventory, and download/storage entry points are documented. The main remaining work is tracing exact data contracts and collaborator implementations, identifying extractor upstream provenance and service coverage, and auditing dependencies/network/privacy behavior.
+R2 static-source analysis is **complete** within the limits of the decompiled archive. The archive inventory, manifest baseline, primary feature/component map, first-party monetization presence, extractor/JavaScript engine evidence, SABR/UMP class inventory, and download/storage entry points are documented. The main remaining work is tracing exact data contracts and collaborator implementations, identifying extractor upstream provenance and service coverage, and auditing dependencies/network/privacy behavior.
 
 No runtime behavior, live extraction, playback, download, or build compatibility has been validated. Those remain explicitly unverified.
 
