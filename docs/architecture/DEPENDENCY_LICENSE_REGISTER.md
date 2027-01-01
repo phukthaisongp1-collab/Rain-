@@ -72,7 +72,7 @@ Versions were checked against official release documentation on 2027-01-01. Thes
 | DataStore | 1.3.0 | Stable release |
 | WorkManager | 2.11.2 | Retains API 23 minSdk compatibility; 2.12.0 raises minSdk to API 24 |
 | Media3 | 1.11.1 | Stable ExoPlayer/MediaSession release |
-| WebKit | 1.18.0 | Stable AndroidX WebKit release |
+| WebKit | 1.15.0 | Last stable AndroidX WebKit line with minSdk 23 support; 1.16.0+ requires API 24 |
 | Activity Compose | 1.13.0 | Stable release |
 | Lifecycle | 2.10.0 | Stable release compatible with compileSdk 36 |
 | Navigation Compose | 2.9.8 | Stable release compatible with compileSdk 36 |
@@ -87,7 +87,12 @@ Official references:
 - WorkManager 2.12.0 minSdk change and prior 2.11.x line: https://developer.android.com/jetpack/androidx/releases/work
 - Media3 1.11.1: https://developer.android.com/jetpack/androidx/releases/media3
 - DataStore 1.3.0: https://developer.android.com/jetpack/androidx/releases/datastore
-- WebKit 1.18.0: https://developer.android.com/jetpack/androidx/releases/webkit
+- WebKit 1.15.0: https://developer.android.com/jetpack/androidx/releases/webkit (1.15.0 raises minSdk to 23; 1.16.0 raises it to 24)
 - Activity 1.13.0 / Lifecycle 2.11.0 / Navigation 2.10.2: the respective AndroidX release pages.
 
 If any version fails dependency resolution or introduces an incompatible transitive dependency, adjust only that dependency with a recorded reason and update the version catalog and this register together.
+
+
+## 6. WO-01 compatibility correction — AndroidX WebKit
+
+On 2027-01-01, CI run `53124039648` failed during `:app:processDebugMainManifest` because `androidx.webkit:webkit:1.18.0` declares `minSdk 24`, while the RAIN application must retain `minSdk 23`. Official AndroidX release notes identify 1.15.0 as the release that raises WebKit minSdk to 23 and 1.16.0 as the release that raises it to 24. Therefore pin WebKit to `1.15.0`; do not raise the app minSdk. This is a compatibility pin, not an endorsement of 1.16+ APIs. Revisit only if the product's Android 6 support requirement changes.
