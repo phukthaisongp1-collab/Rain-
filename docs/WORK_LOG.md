@@ -486,3 +486,24 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 
 **Status**
 - WO-01 remains In progress pending successful CI build/tests, full merged-manifest and runtime dependency exclusion scans, wrapper JAR commit, and clean-install validation.
+
+
+## 27. WO-01 — CI acceptance hardening and wrapper commit automation (2027-01-01, Asia/Bangkok)
+
+**Workflow changes**
+- Updated `.github/workflows/android-ci.yml` in commit `3337b3514dac72843c25c476e25af962e4b274de`.
+- Added 30-minute job timeout and `--stacktrace --info` build output for diagnosability.
+- Added merged debug manifest scan for forbidden ad, billing and attribution components.
+- Added `debugRuntimeClasspath` dependency graph scan for prohibited ad/billing/analytics/attribution SDK coordinates.
+- Changed workflow contents permission to write solely so the verified wrapper can be committed after successful checks.
+- Added a guarded final step that commits the Gradle-generated wrapper JAR/scripts/properties to `main` only on successful push-triggered main CI. It uses a normal fast-forward push (no force update); PR runs do not push.
+
+**CI**
+- New run `53127670193` started for commit `3337b3514dac72843c25c476e25af962e4b274de`; queued at the time of this entry.
+- Previous run `53127344833` remained in progress at the last observation; the newer workflow run will supersede it through the configured concurrency group.
+
+**Acceptance still pending**
+- Successful debug build and both unit-test tasks.
+- Manifest and dependency exclusion scans pass.
+- Wrapper JAR is actually committed to main by the guarded post-build step.
+- Clean-install/device first-run test and final WO-01 review.
