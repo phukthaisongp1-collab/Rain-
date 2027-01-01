@@ -20,8 +20,8 @@
 
 | Work order | Status | Evidence / remaining gate |
 |---|---|---|
-| WO-01 | In progress | CI run 53139201388 passed all build/unit-test, monetization exclusion, clean API 36 install, first-launch process and APK metadata checks. CI generated and committed the verified Gradle 9.6.1 wrapper in commit b668d88057fbd3b8bcaa277fee119f087ce0c3d2. A follow-up run from a clean checkout of that commit is required to prove the committed wrapper path before closing WO-01. |
-| WO-02 | In progress | Core result/error types, SafeUrl, shared models, contracts, download state machine and unit tests are present. CI run 53137307345 completed the app/core build and unit-test tasks successfully. WO-02 acceptance remains incomplete: app composition, Hilt bindings, navigation shell and contract coverage are not yet complete; execution is sequenced after WO-01 acceptance. |
+| WO-01 | Complete | Clean-checkout CI run 53143155090 on commit 126d21ba27ed0518839861e353115fd0cf247fe3 passed. The committed Gradle 9.6.1 wrapper was used without generation; wrapper JAR checksum verified; debug build, app/core unit tests, manifest/runtime monetization exclusion scans, clean Android API 36 install, MainActivity process check and APK metadata assertions all passed. This closes the WO-01 acceptance criteria. Full dependency license/provenance and SBOM review remains tracked under WO-09. |
+| WO-02 | In progress | Core result/error types, SafeUrl, shared models, contracts, download state machine and unit tests are present. CI run 53137307345 completed the app/core build and unit-test tasks successfully. WO-02 acceptance remains incomplete: app composition, Hilt bindings, navigation shell and contract coverage are not yet complete. WO-01 prerequisite is now satisfied; WO-02 can proceed. |
 | WO-03 | Not started | Browser implementation |
 | WO-04 | Not started | Provider/extractor adapters |
 | WO-05 | Not started | Media3 player/session |
