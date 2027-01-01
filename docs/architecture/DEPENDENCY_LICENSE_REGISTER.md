@@ -101,3 +101,11 @@ On 2027-01-01, CI run `53124039648` failed during `:app:processDebugMainManifest
 ## 7. WO-01 compatibility correction — AndroidX DataStore
 
 CI run `53125514237` passed Gradle setup, Wrapper generation and checksum verification, then failed during manifest merge because `androidx.datastore:datastore-core-android:1.3.0` declares minSdk 24. RAIN retains minSdk 23. Pin DataStore to stable `1.2.1` (official AndroidX release notes list it as the stable release) pending CI confirmation of the resolved artifact's manifest compatibility. Do not use `tools:overrideLibrary` and do not raise minSdk merely to bypass manifest validation. Official release notes: https://developer.android.com/jetpack/androidx/releases/datastore.
+
+
+## 8. Kotlin metadata compatibility for Hilt (WO-01)
+
+- Kotlin compiler: 2.5.0; Hilt/Dagger: 2.61.
+- CI run 53126527896 failed at `:app:hiltJavaCompileDebug` because the processor's `kotlin-metadata-jvm` reader only accepted metadata through 2.4.0 while Kotlin 2.5.0 emits metadata 2.5.0.
+- Apply the documented KSP-scoped compatibility fix: add `org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0` to the same `ksp` configuration as `hilt-compiler`. Do not globally force dependency resolution or downgrade Kotlin solely to hide the processor mismatch.
+- Reference: Dagger issue #5415, Kotlin 2.5.0 support and maintainer workaround: https://github.com/google/dagger/issues/5415.
