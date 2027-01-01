@@ -447,3 +447,21 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Treat RAIN as a greenfield Android app and this repository as created 2027-01-01.
 - Keep `versionName 1.0.0` and initial `versionCode 1` unless the owner approves a later release increment.
 - Do not reintroduce legacy upgrade, signing, keystore, package or database assumptions.
+
+
+## 25. WO-01 — resolve Hilt/Kotlin metadata processor mismatch (2027-01-01, Asia/Bangkok)
+
+**Evidence**
+- CI run `53126527896` failed at `:app:hiltJavaCompileDebug`, not at manifest merge.
+- Error: Hilt's metadata reader supports up to Kotlin metadata 2.4.0, while Kotlin 2.5.0 emits metadata 2.5.0.
+- Dagger maintainers documented the scoped workaround in issue #5415: add `org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0` to the same KSP configuration as the Hilt compiler. Source: https://github.com/google/dagger/issues/5415.
+
+**Changes**
+- Added `kotlinMetadata = 2.5.0` and `kotlin-metadata-jvm` to `gradle/libs.versions.toml`.
+- Added `ksp(libs.kotlin.metadata.jvm)` beside `ksp(libs.hilt.compiler)` in `app/build.gradle.kts`.
+- Recorded dependency provenance/rationale in `docs/architecture/DEPENDENCY_LICENSE_REGISTER.md`.
+- Updated `docs/WORK_ORDERS.md` with the exact failed gate and applied fix.
+
+**Status**
+- This is a targeted processor dependency alignment; it does not downgrade Kotlin or alter app architecture.
+- Await CI run after this commit. WO-01 remains in progress; no successful build/test is claimed yet.
