@@ -125,3 +125,25 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - **Next action:** Fetch both documentation files from `main` to verify the latest state, then begin R1 by retrieving and inspecting `RAIN-Research-Full.zip` from the Library. Record evidence and update the relevant documents as work progresses.
 - **Handoff:** Read this log and `docs/DEVELOPMENT_PLAN.md` before continuing. Do not infer prototype contents or claim phase completion without direct evidence.
 
+
+
+## 12. Work Session Record — R1 Started — 2027-01-01 (Asia/Bangkok)
+
+- **Owner instruction:** “เริ่มเลย” — begin the first roadmap phase, R1.
+- **Objective:** Inspect `RAIN-Research-Full.zip` directly and establish the initial evidence-backed inventory. R1 remains in progress until its completion gate is met.
+- **Repository/branch:** `phukthaisongp1-collab/Rain-`, `main`.
+- **Starting documentation state:** `docs/DEVELOPMENT_PLAN.md` and `docs/WORK_LOG.md` were fetched from GitHub before editing. No source-code or build changes were made.
+- **Research input:** Retrieved `RAIN-Research-Full.zip` from the Library (113,644,054 bytes) and materialized it at `/mnt/data/files/RAIN-Research-Full.zip` for read-only inspection. The archive itself was not modified.
+- **Archive evidence:** ZIP inspection reported 69,944 entries (65,745 files), 340,473,509 uncompressed bytes, three APK artifacts, Java source files in two decompilation/report trees, a primary app package with 74 Java files, 9,629 `defpackage` Java files, and native artifact `Native/lib/arm64-v8a/libdtcore.so`. Duplicate-tree equivalence remains unverified.
+- **Manifest evidence:** Read `Decompiled/resources/AndroidManifest.xml`. It identifies package `videoplayer.videodownloader.downloader`, version 2.0.1 / code 101, min SDK 32, target SDK 36, compile SDK metadata 37, application class `DownloaderApp`, launcher `SplashActivity`, and main activity `MainActivity`.
+- **Source evidence inspected:** `activity/MainActivity.java`, `activity/BrowserActivity.java`, `activity/ThemableBrowserActivity.java`, `activity/BasePlayerActivity.java`, `activity/AcePlayerActivity.java`, `twelve/activity/VideoPlayerActivity.java`, `twelve/activity/ParseDownloadActivity.java`, `old/activity/DownloadActivity.java`, `old/activity/HistoryActivity.java`, `old/activity/BookmarkActivity.java`, `app/DownloaderApp.java`, and `service/NotifyService.java`. Also read bundled BrowserActivity and ThemableBrowserActivity report summaries and the Research-Reports README.
+- **Verified initial findings:** The source contains browser/WebView, history/bookmark, download, player, gallery/folder, settings/security/language, and social/status-saver candidate components. BrowserActivity is a large WebView-oriented activity; MainActivity extends it. Download and playback call paths are not yet fully traced.
+- **Monetization exclusion finding:** The manifest/resources/source include ad SDK and attribution artifacts (including Google Mobile Ads, AppLovin, InMobi, Chartboost, Fyber, MBridge/Mintegral, Vungle, Bigo, Moloco, Unity Ads, OM SDK/MRAID resources, and ad-related permissions). These are prototype artifacts only and must not enter RAIN. Paid membership/payment presence has not yet been exhaustively checked.
+- **Documentation created:** `docs/research/R1_RAIN_RESEARCH_ANALYSIS.md` — initial archive inventory, manifest facts, component map, provisional capability inventory, exclusions, limitations, and next actions.
+- **Documentation status update:** `docs/DEVELOPMENT_PLAN.md` now marks R1 as In progress and links the analysis report.
+- **Commits:** R1 report `5595e5b639515fdf8061f753914ad5e41f528d58`; plan status `6babdba02144d8e5035c593ce5e74bdea4827008`. Work-log update is being committed separately.
+- **Verification:** Archive enumeration and source/manifest reads completed. No Android build, install, runtime interaction, network trace, unit test, or instrumentation test was run. No PASS claim is made.
+- **Risks/unknowns:** Decompiled/obfuscated sources; two possibly overlapping decompilation trees; no original build project yet confirmed; native library purpose/license unknown; exact browser/download/player workflows unknown; full dependency/license and purchase/premium scan incomplete.
+- **Current status:** R1 — In progress. R2–R5 remain Not started. No implementation has begun.
+- **Next actions:** Compare decompilation trees; normalize app-owned manifest components; trace browser tabs/navigation/history/bookmarks/permissions/download interception; trace download parser/transfer/storage/services; trace player engine/queue/lifecycle; scan purchase/premium/payment terms; audit dependency/license provenance and native library.
+- **Handoff:** Read `docs/DEVELOPMENT_PLAN.md` and `docs/research/R1_RAIN_RESEARCH_ANALYSIS.md`. Continue using the Library archive as read-only input. Do not infer runtime behavior from class names alone and do not reuse decompiled code without provenance/license review.
