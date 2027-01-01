@@ -18,16 +18,16 @@ class CoreDependencyBoundaryTest {
         )
         val violations = Files.walk(sourceRoot).use { paths ->
             paths.filter { Files.isRegularFile(it) && it.toString().endsWith(".kt") }
+                .toList()
                 .flatMap { file ->
-                    Files.readAllLines(file).stream().mapIndexed { index, line ->
+                    Files.readAllLines(file).mapIndexedNotNull { index, line ->
                         if (forbiddenImports.any { it.containsMatchIn(line) }) {
-                            "${file}:${index + 1}: ${line}"
+                            "$file:${index + 1}: $line"
                         } else {
                             null
                         }
-                    }.filter { it != null }
+                    }
                 }
-                .toList()
         }
 
         assertTrue(
