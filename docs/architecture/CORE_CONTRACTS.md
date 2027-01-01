@@ -156,7 +156,7 @@ data class MediaItem(
     val providerId: ProviderId,
     val url: SafeUrl,
     val title: String,
-    val creator: String?,
+    val creator: MediaCreator?,
     val durationMs: Long?,
     val thumbnailUrl: SafeUrl?,
     val isLive: Boolean
