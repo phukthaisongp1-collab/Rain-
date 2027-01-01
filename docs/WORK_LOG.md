@@ -619,7 +619,7 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Annotated `MainActivity` with `@AndroidEntryPoint`, injects the catalog, and hosts the Compose navigation shell.
 - Added five top-level destinations required by the architecture: Browser, Discover, Downloads, Library and Settings. These are navigation placeholders only; no feature behavior was fabricated.
 - Added navigation catalog unit tests for destination order, uniqueness and Browser start destination.
-- Added API 36 Compose instrumentation coverage for top-level destinations and navigation between Downloads and Library.
+- Added API 36 Compose instrumentation coverage for top-level destinations and navigation between Downloads and Library, using stable semantics tags for deterministic node selection.
 - Added core model tests proving null/partial optional media metadata remains null rather than being fabricated.
 - Added typed AppResult failure tests for unsupported capability and retryable network errors.
 - Added `verifyCoreDependencyBoundary` to :core and wired it into `:core:check`. It rejects Android/AndroidX and app/feature imports from core source and test code.
@@ -642,7 +642,7 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - `docs/WORK_ORDERS.md`
 
 **Validation**
-- Latest full validation run: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53154555638 (pending at time of entry).
+- Latest full validation run: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53154950800 (in progress at time of update).
 - Earlier workflow runs were automatically cancelled by the existing concurrency policy as subsequent implementation commits reached `main`; they are not treated as evidence.
 - Do not mark WO-02 Complete until the latest commit's CI run proves app/core compilation, unit tests, core boundary verification, API 36 clean install/launch and Compose navigation instrumentation.
 
