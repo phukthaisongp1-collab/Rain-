@@ -157,12 +157,12 @@ For each component:
 | Phase | Status |
 |---|---|
 | R1 — RAIN-Research Analysis | Complete (static-source analysis; runtime behavior not tested) |
-| R2 — GreenTuber-Research Analysis | In progress |
-| R3 — Cross-Prototype Comparison | Not started |
+| R2 — GreenTuber-Research Analysis | Complete (static-source analysis; runtime behavior not tested) |
+| R3 — Cross-Prototype Comparison | In progress |
 | R4 — RAIN Architecture and Specification | Not started |
 | R5 — Implementation and Verification | Not started |
 
-**Current action:** R1 static-source analysis is complete; runtime validation remains a later implementation/acceptance task. R2 analysis is underway. See [R1 Analysis](research/R1_RAIN_RESEARCH_ANALYSIS.md) and [R2 Analysis](research/R2_GREENTUBER_RESEARCH_ANALYSIS.md).
+**Current action:** R1 and R2 static-source analyses are complete; runtime validation remains a later implementation/acceptance task. R3 capability comparison is underway. See [R1 Analysis](research/R1_RAIN_RESEARCH_ANALYSIS.md), [R2 Analysis](research/R2_GREENTUBER_RESEARCH_ANALYSIS.md), and [Capability Parity Matrix](research/R3_CAPABILITY_PARITY_MATRIX.md).
 
 ## 7. Owner Mandate: Capability Parity and Delegated Technical Authority
 
