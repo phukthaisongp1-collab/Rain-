@@ -388,3 +388,29 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Read this entry, `docs/WORK_ORDERS.md`, and `docs/architecture/DEPENDENCY_LICENSE_REGISTER.md` first.
 - Preserve `minSdk 23`, `compileSdk 36`, `applicationId com.rain.browser`, and versionCode greater than 10.
 - Do not reset/force-update `main`, do not create a feature branch, and do not change signing/release settings.
+
+
+## 23. R5 / WO-01 — first-version baseline and DataStore compatibility follow-up (2027-01-01, Asia/Bangkok)
+
+**Versioning clarification**
+- RAIN `versionName 1.0.0` is the first product version. Do not increment it for ordinary build-compatibility fixes during this initial implementation.
+- Android `versionCode 11` is the install-order integer required to upgrade over the legacy installed base at `versionCode 10`; it does not mean RAIN has already had eleven public releases.
+- Preserve `applicationId com.rain.browser`, `minSdk 23`, `compileSdk 36`, `versionName 1.0.0`, and `versionCode 11` unless the owner explicitly approves a versioning change.
+
+**Latest CI evidence**
+- Run `53125514237`, commit `4d0b7b3ddcb8448cee904dd609d24c30476dc4c2`, completed with failure.
+- Gradle 9.6.1 setup and verification succeeded.
+- Gradle Wrapper generation, distribution checksum verification, and artifact upload succeeded. Artifact ID: `18395343686`.
+- Build then failed at `:app:processDebugMainManifest`: `androidx.datastore:datastore-core-android:1.3.0` declares minSdk 24. This is the next compatibility blocker after WebKit was pinned to 1.15.0.
+
+**Change made**
+- `gradle/libs.versions.toml`: DataStore pinned from 1.3.0 to 1.2.1, the stable previous release line, to preserve API 23 compatibility.
+- `docs/architecture/DEPENDENCY_LICENSE_REGISTER.md`: recorded the pin and CI evidence.
+- `docs/WORK_ORDERS.md`: recorded the next WO-01 validation gate.
+- Official DataStore release reference: https://developer.android.com/jetpack/androidx/releases/datastore.
+
+**Status and limits**
+- DataStore 1.2.1 compatibility is not yet verified by CI; the next build must confirm its resolved AAR manifest supports minSdk 23.
+- Gradle Wrapper was generated and uploaded by CI, but is not yet committed in the repository.
+- No successful app build, unit-test suite, emulator/device installation, legacy app upgrade, signing-certificate comparison, or database migration test has been demonstrated.
+- WO-01 remains In progress. RAIN 1.0.0 is not yet ready for release.
