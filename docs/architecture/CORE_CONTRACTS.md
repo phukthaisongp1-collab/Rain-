@@ -103,7 +103,7 @@ data class BrowserResourceSignal(
     val url: SafeUrl,
     val mimeType: String?,
     val resourceKind: BrowserResourceKind,
-    val observedAt: Long
+    val observedAtEpochMs: Long
 )
 
 enum class BrowserResourceKind { DOCUMENT, MEDIA, DOWNLOAD, OTHER }
@@ -408,8 +408,10 @@ data class DownloadTask(
     val status: DownloadStatus,
     val bytesDownloaded: Long,
     val expectedBytes: Long?,
+    val destinationUri: String?,
     val createdAt: Long,
     val updatedAt: Long,
+    val retryCount: Int = 0,
     val error: AppError?
 )
 
