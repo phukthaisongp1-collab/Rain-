@@ -1,6 +1,6 @@
 # R3 — Cross-Prototype Capability Parity Matrix
 
-**Status:** In progress  
+**Status:** Complete — static-source comparison and classification  
 **Updated:** 2027-01-01 (Asia/Bangkok)  
 **Inputs:** [R1 RAIN-Research Analysis](R1_RAIN_RESEARCH_ANALYSIS.md), [R2 GreenTuber Analysis](R2_GREENTUBER_RESEARCH_ANALYSIS.md)
 
@@ -244,6 +244,18 @@ Important inspected paths:
 The by.green.tuber package contains 322 Java files. Main user-facing groups include 77 fragments, 33 player classes, 24 settings classes, 20 network classes, 9 local-account/library classes, 7 notification classes, 5 stream-I/O classes, 4 database classes and 4 download classes. Main components include RouterActivity, MainActivity, AccountActivity, SafetyActivity, VipActivity, StopAdsActivity, PlayerService and the us.shandian.giga download-manager package.
 
 The detailed feature groups are classified in Section 2. Comments/live chat, channel pages, shorts, music categories, local/remote playlists, subscription groups, source notification workers and local account/library entry points are explicitly accounted for.
+
+### Final R3 source cross-check — 2027-01-01
+
+The final closure pass re-opened the supplied archives read-only and cross-checked the most consequential integration rows against concrete source files:
+
+- **RAIN transfer engine:** `com/liulishuo/filedownloader/services/FileDownloadService$SharedMainProcessService.java`, `FileDownloadService$SeparateProcessService.java`, `DownloadTransferService.java`, `com/liulishuo/filedownloader/model/FileDownloadModel.java`, `assets/filedownloader.properties`, `old/activity/WebDownloadActivity.java`, `defpackage/o64.java` and `defpackage/p64.java`. These establish a FileDownloader service/IPC task path, separate-process configuration, task model and app completion/file-processing collaborators. This is source-level evidence only; the archive does not establish a reproducible build or current operational reliability.
+- **RAIN social saver:** `twelve/whatsapp/activity/WhatsSaverActivity.java` uses `DocumentsContract`, `takePersistableUriPermission` and persisted URI grants for user-selected document-tree access. `StatusVideoActivity.java` is a local status preview path. `facebook/activity/LoginFbActivity.java` and `instagram/activity/LoginInsActivity.java` embed WebViews and enable third-party cookies; `facebook/activity/FbActivity.java` reads a WebView cookie before parsing. This supports the matrix decision to preserve user-authorized SAF access but not port the legacy social login/cookie design.
+- **GreenTuber download and storage:** `by/green/tuber/download/DownloadDialog.java`, `DownloadManagerService.java`, `DownloadActivity.java`, `settings/DownloadSettingsFragment.java` and `us/shandian/giga` source paths support stream-choice, background manager and storage destination integration points. `StoredFileHelper` wraps file/SAF handling. These do not prove downloads succeed against current endpoints or every document provider.
+- **GreenTuber extraction and adaptive delivery:** `org/factor/kju/extractor/serv/extractors/KiwiStreamExtractor.java` is a large concrete extractor implementation and includes SABR-related logic; the `player/abr/v2` class family includes session, segment store, media assembler, response processor and track reader. The exact upstream commit, license, protocol freshness and runtime behavior remain unknown, so the matrix's investigate/provenance gate remains in force.
+- **Cross-archive inventory:** The two source archives were re-enumerated and targeted first-party source paths re-read. The supplied archives were not modified. No code was copied or reused.
+
+This cross-check strengthens source-path evidence for the already-classified rows; it does not change the R3 scope or convert static findings into runtime claims.
 
 ### Evidence interpretation
 
