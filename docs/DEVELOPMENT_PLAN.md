@@ -7,9 +7,14 @@ RAIN is a new Android web browser application that will study and combine suitab
 - `RAIN-Research-Full.zip`
 - `GreenTuber-Research-Full.zip`
 
-The goal is to understand both prototypes' source code, components, and runtime behavior before deciding how their capabilities should be integrated into one maintainable RAIN application.
+The primary product goal, set by the owner, is for RAIN to combine the capabilities of both prototypes into one Android application and achieve functional capability parity with both:
 
-This document is an initial work plan. It is not a final architecture specification and does not authorize implementation choices that have not been reviewed and approved.
+- `RAIN-Research-Full.zip`
+- `GreenTuber-Research-Full.zip`
+
+Parity means identifying and delivering the relevant user-facing capabilities and workflows found in both prototypes, except for advertising, paid membership, monetization, or other explicitly excluded systems. RAIN does not need to reproduce the prototypes' branding, proprietary visual assets, or internal implementation if a different implementation delivers equivalent or better functionality.
+
+The research phases establish an evidence-based feature inventory and behavior baseline. Missing, inaccessible, legally restricted, or technically infeasible capabilities must be documented with their impact and a practical alternative rather than silently omitted.
 
 ## 2. Non-Negotiable Product Rules
 
@@ -31,8 +36,8 @@ Use a reverse-engineering-first workflow:
 2. Trace code paths and runtime behavior instead of relying only on class or file names.
 3. Record evidence, dependencies, inputs, outputs, and limitations.
 4. Compare overlapping components and identify integration risks.
-5. Propose an architecture based on verified findings.
-6. Obtain approval of the integration design before implementation.
+5. Select an architecture and integration strategy based on verified findings, maintainability, compatibility, security, and the parity goal.
+6. Record significant technical decisions and their evidence, then proceed with implementation within the owner's stated product constraints.
 
 Do not assume that decompiled code is equivalent to an original, complete Android source project. Record missing source, build configuration, resources, native libraries, or unavailable runtime behavior as explicit limitations.
 
@@ -93,15 +98,15 @@ Classify each relevant capability as:
 
 Check API compatibility, Android lifecycle, background execution, storage ownership, network behavior, permissions, dependency and license provenance.
 
-**Deliverable:** Integration mapping, dependency conflict report, risk register, and unresolved decisions.
+**Deliverable:** Integration mapping, capability parity matrix, dependency conflict report, risk register, and unresolved decisions.
 
-**Completion gate:** Each proposed integration has a documented reason and known dependencies. No implementation begins based only on an unverified assumption.
+**Completion gate:** Every discovered capability is classified and accounted for. Each integration decision has a documented reason, dependencies, and verification plan.
 
 ### R4 — RAIN Architecture and Specification
 
 Prepare the proposed RAIN architecture using the verified R1–R3 findings.
 
-Define and submit for approval:
+Define and document:
 
 - Application structure and module/package boundaries.
 - Browser, discovery/extraction, player, and download responsibilities.
@@ -115,7 +120,7 @@ Define and submit for approval:
 
 **Deliverable:** RAIN architecture document and implementation work orders.
 
-**Completion gate:** The owner approves the architecture and scope before implementation.
+**Completion gate:** The architecture, feature mapping, exclusions, and acceptance criteria are documented. The developer may make routine technical decisions under the delegated authority; seek the owner's decision only where a product-level choice, a conflict with an explicit constraint, or a separately reserved approval is involved.
 
 ### R5 — Implementation and Verification
 
@@ -140,8 +145,10 @@ For each component:
 - Do not modify the two research archives as part of analysis.
 - Do not copy or reuse code without checking its origin, license, and applicable terms.
 - Preserve attribution and license notices where required.
-- Do not silently change project scope, architecture, package names, or major dependencies.
-- Ask for clarification when a requirement is ambiguous or conflicts with verified constraints.
+- The owner has delegated discretion to the developer to choose development approaches, architecture, implementation details, and technical problem-solving methods in pursuit of the stated capability-parity goal.
+- Exercise that discretion with evidence, maintainability, security, compatibility, and the non-negotiable product rules in mind; record material technical decisions.
+- Do not change the product goal or override explicit owner constraints.
+- Ask for clarification only when a requirement is materially ambiguous, conflicts with an explicit constraint, or requires a product-level decision outside the delegated technical authority.
 - Keep research findings separate from assumptions and recommendations.
 - Do not create release APKs, change signing configuration, or publish releases without explicit approval.
 
