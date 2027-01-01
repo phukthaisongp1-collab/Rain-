@@ -606,3 +606,47 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - WO-02: In progress; inspect its complete specification and current Core/app source, then implement composition-root DI bindings, navigation shell and contract coverage. Keep feature implementations out of Core and bind concrete implementations only in the app composition root.
 - CI evidence: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53143155090
 - Acceptance commit being recorded in this entry follows the WO-01 closeout documentation commit on `main`.
+
+
+## 36. WO-02 — Core contracts and app composition implementation (2027-01-01, Asia/Bangkok)
+
+**Scope and baseline**
+- Branch: `main`; implementation followed the existing WO-02 specification and `docs/architecture/CORE_CONTRACTS.md`, `RAIN_ARCHITECTURE.md`, and `DATA_MODEL.md`.
+- WO-01 prerequisite is Complete. WO-02 remains In progress pending CI acceptance.
+
+**Implemented**
+- Added `AppNavigationCatalog` and an app-owned Hilt `AppCompositionModule`; the module provides the app navigation catalog from the Hilt SingletonComponent.
+- Annotated `MainActivity` with `@AndroidEntryPoint`, injects the catalog, and hosts the Compose navigation shell.
+- Added five top-level destinations required by the architecture: Browser, Discover, Downloads, Library and Settings. These are navigation placeholders only; no feature behavior was fabricated.
+- Added navigation catalog unit tests for destination order, uniqueness and Browser start destination.
+- Added API 36 Compose instrumentation coverage for top-level destinations and navigation between Downloads and Library.
+- Added core model tests proving null/partial optional media metadata remains null rather than being fabricated.
+- Added typed AppResult failure tests for unsupported capability and retryable network errors.
+- Added `verifyCoreDependencyBoundary` to :core and wired it into `:core:check`. It rejects Android/AndroidX and app/feature imports from core source and test code.
+- Updated Android CI to run `:core:check` and `connectedDebugAndroidTest` on the API 36 emulator.
+
+**Files added**
+- `app/src/main/kotlin/com/rain/browser/navigation/AppNavigationCatalog.kt`
+- `app/src/main/kotlin/com/rain/browser/navigation/RainNavigation.kt`
+- `app/src/main/kotlin/com/rain/browser/di/AppCompositionModule.kt`
+- `app/src/test/kotlin/com/rain/browser/navigation/AppNavigationCatalogTest.kt`
+- `app/src/androidTest/kotlin/com/rain/browser/navigation/RainNavigationTest.kt`
+- `core/src/test/kotlin/com/rain/core/model/MediaContractModelTest.kt`
+- `core/src/test/kotlin/com/rain/core/result/AppResultTest.kt`
+- `core/src/test/kotlin/com/rain/core/contract/CoreContractSurfaceTest.kt`
+
+**Files changed**
+- `app/src/main/kotlin/com/rain/browser/MainActivity.kt`
+- `core/build.gradle.kts`
+- `.github/workflows/android-ci.yml`
+- `docs/WORK_ORDERS.md`
+
+**Validation**
+- Latest full validation run: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53154555638 (pending at time of entry).
+- Earlier workflow runs were automatically cancelled by the existing concurrency policy as subsequent implementation commits reached `main`; they are not treated as evidence.
+- Do not mark WO-02 Complete until the latest commit's CI run proves app/core compilation, unit tests, core boundary verification, API 36 clean install/launch and Compose navigation instrumentation.
+
+**Known limitation / next acceptance item**
+- Feature packages have not yet been introduced (WO-03 onward). The app now compiles against the existing Core contracts and the core boundary check prevents reverse dependencies; actual feature-package consumer compilation must be verified when feature packages are introduced.
+- No concrete browser/provider/player/download/library implementation was added to satisfy DI artificially. Feature bindings belong in the app composition root when those implementations exist.
+- No official APK or release was created or published.
