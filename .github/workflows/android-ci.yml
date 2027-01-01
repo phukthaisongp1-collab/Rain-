@@ -27,11 +27,12 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   debug-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -80,4 +81,50 @@ jobs:
           if-no-files-found: error
 
       - name: Build debug and run unit tests
-        run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :core:test
+        run: ./gradlew --no-daemon --stacktrace --info :app:assembleDebug :app:testDebugUnitTest :core:test
+
+      - name: Verify merged manifest excludes monetization components
+        shell: bash
+        run: |
+          set -euo pipefail
+          manifest="$(find app/build/intermediates -type f -name AndroidManifest.xml -path '*merged_manifest*' -print -quit)"
+          if [[ -z "$manifest" ]]; then
+            echo "Merged debug manifest was not found."
+            exit 1
+          fi
+          forbidden='com.google.android.gms.permission.AD_ID|com.android.vending.BILLING|com.google.android.gms.ads|com.google.firebase.analytics|com.appsflyer|com.adjust.sdk|com.facebook.appevents|com.unity3d.ads|com.applovin|com.ironsource|com.vungle'
+          if grep -Eiq "$forbidden" "$manifest"; then
+            echo "Forbidden monetization/attribution entry found in merged manifest:"
+            grep -Ein "$forbidden" "$manifest"
+            exit 1
+          fi
+          echo "Merged manifest exclusion scan passed."
+
+      - name: Verify runtime dependency graph excludes monetization SDKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          ./gradlew --no-daemon :app:dependencies --configuration debugRuntimeClasspath > build/rain-debug-runtime-dependencies.txt
+          forbidden='play-services-ads|ads-identifier|billingclient|firebase-analytics|appsflyer|adjust-android|facebook-android-sdk|unity-ads|applovin|ironsource|vungle'
+          if grep -Eiq "$forbidden" build/rain-debug-runtime-dependencies.txt; then
+            echo "Forbidden monetization/attribution dependency found:"
+            grep -Ein "$forbidden" build/rain-debug-runtime-dependencies.txt
+            exit 1
+          fi
+          echo "Runtime dependency exclusion scan passed."
+
+      - name: Commit verified Gradle Wrapper to main
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gradlew gradlew.bat gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.properties
+          if ! git diff --cached --quiet; then
+            git commit -m "Add verified Gradle 9.6.1 Wrapper"
+            git push origin HEAD:main
+          else
+            echo "Verified Gradle Wrapper is already committed."
+          fi
