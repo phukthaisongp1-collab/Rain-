@@ -124,6 +124,8 @@ jobs:
           git add gradlew gradlew.bat gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.properties
           if ! git diff --cached --quiet; then
             git commit -m "Add verified Gradle 9.6.1 Wrapper"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           else
             echo "Verified Gradle Wrapper is already committed."
