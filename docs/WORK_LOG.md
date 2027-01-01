@@ -676,3 +676,31 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Increased only the `debug-build` job timeout from 30 to 60 minutes in commit `7521c621a1488e836535689db27763dfe358ec27`. No app source, dependencies, architecture, application identity, signing or release settings changed.
 - Updated `docs/WORK_ORDERS.md` to record the cancellation and the new timeout. A new CI run triggered by the workflow change must complete clean install/launch and `connectedDebugAndroidTest`; this timeout adjustment is not itself a test pass.
 - WO-02 remains In progress. Do not proceed to WO-03 until the full WO-02 acceptance gate passes. No official APK/release was created or published.
+
+
+## 39. WO-02 — CI #66 passed; feature-consumer acceptance remains (2027-01-02, Asia/Bangkok)
+
+**Validation evidence**
+- GitHub Actions run `53168296437` completed with conclusion `success` on commit `7521c621a1488e836535689db27763dfe358ec27`.
+- Job `debug-build` (`164644297915`) completed successfully.
+- Verified committed Gradle Wrapper and pinned JAR checksum.
+- `:app:assembleDebug`, `:app:testDebugUnitTest` and `:core:check` passed.
+- Merged-manifest monetization exclusion and `debugRuntimeClasspath` exclusion scans passed.
+- Android API 36 emulator booted; clean install of `app-debug.apk` succeeded; `com.rain.browser/.MainActivity` launched and the app process was detected.
+- APK metadata assertions passed for application ID `com.rain.browser`, versionCode `1`, versionName `1.0.0`, minSdk `23` and targetSdk `36`.
+- `:app:compileDebugAndroidTestKotlin` passed. `:app:connectedDebugAndroidTest` ran on the API 36 emulator and the Gradle invocation ended with `BUILD SUCCESSFUL`.
+- CI run: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53168296437
+
+**CI correction**
+- The previous attempt was cancelled at the 30-minute job timeout before instrumentation. Increasing `debug-build` timeout to 60 minutes in commit `7521c621a1488e836535689db27763dfe358ec27` allowed emulator startup, clean install and connected instrumentation to complete.
+- This timeout change did not modify app source, dependencies or architecture.
+
+**Acceptance review**
+- Core/app compilation, contract/unit tests, dependency boundary enforcement, app composition, API 36 clean install/launch and Compose navigation instrumentation now have successful CI evidence.
+- WO-02's written acceptance also requires feature packages to compile against Core contracts. The current repository has not yet introduced a feature-package consumer of those contracts; architecture specifies initial feature packages under `:app` and postpones separate Gradle feature modules until boundaries stabilize.
+- Do not claim this remaining item passed merely because `:app` and `:core` compile independently. Keep WO-02 In progress until a minimal real feature-package consumer is present and compiled against the contracts, without adding fake feature behavior or changing the approved architecture.
+
+**Status**
+- WO-02: In progress; CI validation is green, one explicit acceptance item remains.
+- WO-03: Not started; do not begin before WO-02 acceptance is complete.
+- No official APK or release was created or published.
