@@ -66,7 +66,7 @@ Versions were checked against official release documentation on 2027-01-01. Thes
 | Kotlin | 2.5.0 | Latest stable language/tooling release at this checkpoint |
 | KSP2 | 2.3.15 | Official Kotlin KSP quick-start pairs this release with Kotlin 2.5.0 |
 | Compose compiler plugin | 2.5.0 | Kotlin Compose compiler plugin version tracks Kotlin |
-| Compose BOM | 2026.09.00 | Stable BOM documented by Android Developers |
+| Compose BOM | 2026.06.00 | Stable BOM; avoids Compose UI 1.12.1 which requires compileSdk 37 |
 | Hilt | 2.61 | Current Dagger/Hilt release in official setup documentation |
 | Room 3 | 3.0.3 | Stable Room 3 release; use androidx.room3 artifacts and KSP compiler |
 | DataStore | 1.3.0 | Stable release |
@@ -74,14 +74,14 @@ Versions were checked against official release documentation on 2027-01-01. Thes
 | Media3 | 1.11.1 | Stable ExoPlayer/MediaSession release |
 | WebKit | 1.18.0 | Stable AndroidX WebKit release |
 | Activity Compose | 1.13.0 | Stable release |
-| Lifecycle | 2.11.0 | Stable release |
-| Navigation Compose | 2.10.2 | Stable release |
+| Lifecycle | 2.10.0 | Stable release compatible with compileSdk 36 |
+| Navigation Compose | 2.9.8 | Stable release compatible with compileSdk 36 |
 | Coroutines | 1.11.0 | Kotlin coroutine runtime/test baseline |
 
 Official references:
 - Android Gradle Plugin release and Gradle/JDK compatibility: https://developer.android.com/build/releases/about-agp and https://developer.android.com/build/releases/agp-9-4-0-release-notes
 - Kotlin 2.5.0 and KSP 2.3.15: https://kotlinlang.org/docs/releases.html and https://kotlinlang.org/docs/ksp-quickstart.html
-- Compose BOM: https://developer.android.com/develop/ui/compose/bom
+- Compose BOM: https://developer.android.com/develop/ui/compose/bom (selected 2026.06.00 stable BOM)
 - Hilt 2.61: https://dagger.dev/hilt/gradle-setup
 - Room 3.0.3: https://developer.android.com/jetpack/androidx/releases/room3
 - WorkManager 2.12.0 minSdk change and prior 2.11.x line: https://developer.android.com/jetpack/androidx/releases/work
