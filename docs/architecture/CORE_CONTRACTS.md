@@ -183,6 +183,78 @@ interface DiscoveryRepository {
 
 ResolvedMedia, CommentItem and ChatItem are immutable core models defined alongside these interfaces. Provider adapters must return UNSUPPORTED_CAPABILITY when a source does not support an operation. Stream URLs may be short-lived and must not be written to ordinary logs or long-lived media metadata.
 
+```kotlin
+data class ResolvedMedia(
+    val providerId: ProviderId,
+    val media: MediaItem,
+    val streams: List<MediaStream>,
+    val capabilities: ProviderCapabilities
+)
+
+data class CommentItem(
+    val id: String,
+    val author: String?,
+    val text: String,
+    val publishedAtEpochMs: Long?
+)
+
+data class ChatItem(
+    val id: String,
+    val author: String?,
+    val text: String,
+    val publishedAtEpochMs: Long?
+)
+
+data class LocalMediaItem(
+    val id: String,
+    val uri: String,
+    val displayName: String,
+    val mimeType: String?,
+    val sizeBytes: Long?,
+    val durationMs: Long?
+)
+
+data class Playlist(
+    val id: PlaylistId,
+    val name: String,
+    val isRemote: Boolean,
+    val providerId: ProviderId?,
+    val entries: List<MediaId>
+)
+
+data class Subscription(
+    val id: String,
+    val providerId: ProviderId,
+    val sourceId: String,
+    val title: String,
+    val enabled: Boolean
+)
+
+data class FeedGroup(
+    val id: String,
+    val name: String,
+    val subscriptionIds: List<String>
+)
+
+data class AppSettings(
+    val defaultSearchProvider: String,
+    val backgroundPlaybackEnabled: Boolean,
+    val sourceNotificationsEnabled: Boolean,
+    val downloadWifiOnly: Boolean,
+    val cacheRetentionHours: Int,
+    val languageTag: String
+)
+
+sealed interface SettingsUpdate {
+    data class SearchProvider(val providerId: String) : SettingsUpdate
+    data class BackgroundPlayback(val enabled: Boolean) : SettingsUpdate
+    data class SourceNotifications(val enabled: Boolean) : SettingsUpdate
+    data class DownloadWifiOnly(val enabled: Boolean) : SettingsUpdate
+    data class CacheRetentionHours(val hours: Int) : SettingsUpdate
+    data class Language(val languageTag: String) : SettingsUpdate
+}
+```
+
 ## 5. Player contracts
 
 ```kotlin
