@@ -10,7 +10,8 @@
 - Implement against the R4 architecture and R3 capability matrix.
 - Keep all features free and omit all advertising, VIP/Premium, paid membership, billing, payments, credits, ad attribution and monetization SDKs.
 - Do not copy decompiled prototype code or native binaries.
-- Do not change application identity, signing credentials, keystore, signing certificate or release workflow.
+- Treat `com.rain.browser` as the new RAIN application identity; do not inherit identity/signing material from an unrelated legacy app.
+- Create RAIN-owned signing credentials only under an explicitly approved release-preparation task; do not publish an official APK without approval.
 - Do not create/publish an official APK without explicit owner approval.
 - Every work order must include automated tests and a Work Log entry with exact evidence.
 - A feature is complete only after its end-to-end acceptance tests pass.
@@ -19,7 +20,7 @@
 
 | Work order | Status | Evidence / remaining gate |
 |---|---|---|
-| WO-01 | In progress | Gradle modules, version catalog, manifest and Compose shell exist. WebKit is pinned to 1.15.0 (the stable minSdk-23-compatible line); clean debug build/test, committed/verified wrapper, installed-base manifest/signing/database audit remain pending. CI run 53125514237 verified Wrapper generation/checksum but then found DataStore 1.3.0 requires minSdk 24; catalog now pins stable 1.2.1 pending CI validation. |
+| WO-01 | In progress | Gradle modules, version catalog, manifest and Compose shell exist. WebKit is pinned to 1.15.0 (the stable minSdk-23-compatible line); clean debug build/test, committed/verified wrapper, clean-checkout build/test and first-install validation remain pending. CI run 53125514237 verified Wrapper generation/checksum but then found DataStore 1.3.0 requires minSdk 24; catalog now pins 1.2.1 pending CI validation. Repository creation metadata confirms this is a new repository created 2027-01-01; no installed-base upgrade or legacy signing/database audit applies. |
 | WO-02 | In progress | Core result/error types, SafeUrl, shared models, contracts, download state machine and unit tests added. CI compile/test result pending. |
 | WO-03 | Not started | Browser implementation |
 | WO-04 | Not started | Provider/extractor adapters |
@@ -63,7 +64,7 @@
 
 **Inputs**
 - Current repository tree and README.
-- Existing installed application manifest/signing identity evidence.
+- New RAIN application identity and build baseline from R4 architecture.
 - R4 architecture build baseline.
 
 **Tasks**
@@ -72,13 +73,13 @@
 3. Add version catalog and pin stable plugin/library versions.
 4. Configure Kotlin, Compose, Hilt/KSP, Room/KSP, Coroutines, DataStore, WorkManager, AndroidX WebKit and Media3.
 5. Preserve applicationId com.rain.browser.
-6. Confirm installed base versionCode and minSdk before setting upgrade values; first target versionCode must exceed 10.
-7. Do not alter signing credentials or release workflows.
+6. Set the initial application version to `versionName 1.0.0` and `versionCode 1`; validate minSdk 23 against every resolved dependency.
+7. Do not import or reuse signing material from another app. Provision new RAIN release signing only with explicit approval.
 
 **Acceptance**
 - Clean checkout syncs and builds a debug variant.
-- App installs over a copy of the existing base without uninstalling or clearing data.
-- Package/signing identity matches the existing app.
+- App builds and installs as a clean first installation on supported Android devices.
+- Application ID and version metadata identify the new RAIN app; no legacy package/signature compatibility is assumed.
 - Merged manifest has no ad, billing, analytics or attribution SDK residue.
 
 ## WO-02 — Core contracts and app composition
