@@ -53,3 +53,41 @@ For every selected dependency record:
 - Whether the dependency introduces analytics, ads, billing, attribution or network calls.
 
 **Current decision:** The architecture selects categories and interfaces, not exact artifact versions. Exact versions are pinned in WO-01 only after the build scaffold and license audit.
+
+
+## 5. WO-01 initial pinned version set
+
+Versions were checked against official release documentation on 2027-01-01. These are the initial stable pins for the debug scaffold; CI must resolve and compile them before they are treated as validated.
+
+| Tool/library | Version | Reason / compatibility note |
+|---|---:|---|
+| Android Gradle Plugin | 9.4.1 | Stable patch in the 9.4 line; requires Gradle 9.6.0 or newer and JDK 17 |
+| Gradle | 9.6.1 | Stable patch satisfying AGP 9.4 minimum |
+| Kotlin | 2.5.0 | Latest stable language/tooling release at this checkpoint |
+| KSP2 | 2.3.15 | Official Kotlin KSP quick-start pairs this release with Kotlin 2.5.0 |
+| Compose compiler plugin | 2.5.0 | Kotlin Compose compiler plugin version tracks Kotlin |
+| Compose BOM | 2026.09.00 | Stable BOM documented by Android Developers |
+| Hilt | 2.61 | Current Dagger/Hilt release in official setup documentation |
+| Room 3 | 3.0.3 | Stable Room 3 release; use androidx.room3 artifacts and KSP compiler |
+| DataStore | 1.3.0 | Stable release |
+| WorkManager | 2.11.2 | Retains API 23 minSdk compatibility; 2.12.0 raises minSdk to API 24 |
+| Media3 | 1.11.1 | Stable ExoPlayer/MediaSession release |
+| WebKit | 1.18.0 | Stable AndroidX WebKit release |
+| Activity Compose | 1.13.0 | Stable release |
+| Lifecycle | 2.11.0 | Stable release |
+| Navigation Compose | 2.10.2 | Stable release |
+| Coroutines | 1.11.0 | Kotlin coroutine runtime/test baseline |
+
+Official references:
+- Android Gradle Plugin release and Gradle/JDK compatibility: https://developer.android.com/build/releases/about-agp and https://developer.android.com/build/releases/agp-9-4-0-release-notes
+- Kotlin 2.5.0 and KSP 2.3.15: https://kotlinlang.org/docs/releases.html and https://kotlinlang.org/docs/ksp-quickstart.html
+- Compose BOM: https://developer.android.com/develop/ui/compose/bom
+- Hilt 2.61: https://dagger.dev/hilt/gradle-setup
+- Room 3.0.3: https://developer.android.com/jetpack/androidx/releases/room3
+- WorkManager 2.12.0 minSdk change and prior 2.11.x line: https://developer.android.com/jetpack/androidx/releases/work
+- Media3 1.11.1: https://developer.android.com/jetpack/androidx/releases/media3
+- DataStore 1.3.0: https://developer.android.com/jetpack/androidx/releases/datastore
+- WebKit 1.18.0: https://developer.android.com/jetpack/androidx/releases/webkit
+- Activity 1.13.0 / Lifecycle 2.11.0 / Navigation 2.10.2: the respective AndroidX release pages.
+
+If any version fails dependency resolution or introduces an incompatible transitive dependency, adjust only that dependency with a recorded reason and update the version catalog and this register together.
