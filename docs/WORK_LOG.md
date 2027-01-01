@@ -112,3 +112,16 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - **Next action:** Begin R1 by retrieving `RAIN-Research-Full.zip` from the user's Library and inventorying the actual archive contents. Record exact paths and evidence; do not rely on unverified prior descriptions.
 - **Handoff:** The next AI must read Sections 1–9 of this file and `docs/DEVELOPMENT_PLAN.md` before starting work. Continue appending dated entries to this log at every meaningful checkpoint.
 
+## 11. Work Session Record — 2027-01-01 (Asia/Bangkok)
+
+- **Request:** The owner explicitly requires RAIN design/project documentation to be maintained on GitHub and updated whenever project changes occur.
+- **Policy confirmed:** GitHub `main` is the durable documentation source. For each meaningful change to requirements, architecture, implementation, tests, status, or technical decisions, update the relevant specification/design document and append a traceable entry to this work log in the same work session.
+- **Inspection:** Fetched `docs/DEVELOPMENT_PLAN.md` and `docs/WORK_LOG.md` from `main`. Confirmed that the plan already records the combined-prototype capability-parity mandate, delegated technical authority, fixed exclusions, and handoff requirements. Confirmed that the work log already exists and contains the detailed recording protocol.
+- **Documentation change:** Removed a duplicated progress/handoff section from `docs/DEVELOPMENT_PLAN.md`, retaining the single canonical work-recording policy and its requirement to update the log and plan when relevant.
+- **Plan commit:** `4dab188630beb467ffff5706f67622e7dd3197f8`.
+- **Files changed:** `docs/DEVELOPMENT_PLAN.md` only. No source code, build configuration, research archive, signing configuration, or release workflow was changed.
+- **Verification:** GitHub update operation returned the commit SHA above. A subsequent fetch verification is still required. No Android build, unit test, instrumentation test, or runtime test was run because this was a documentation-only maintenance task.
+- **Current project phase:** R1–R5 remain Not started according to the last recorded project baseline; this session did not perform prototype reverse engineering or implementation.
+- **Next action:** Fetch both documentation files from `main` to verify the latest state, then begin R1 by retrieving and inspecting `RAIN-Research-Full.zip` from the Library. Record evidence and update the relevant documents as work progresses.
+- **Handoff:** Read this log and `docs/DEVELOPMENT_PLAN.md` before continuing. Do not infer prototype contents or claim phase completion without direct evidence.
+
