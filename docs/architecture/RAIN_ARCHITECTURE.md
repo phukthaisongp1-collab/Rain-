@@ -109,7 +109,7 @@ Responsibilities:
 
 Security defaults:
 - Safe Browsing enabled where supported.
-- HTTPS preferred; cleartext traffic disabled by default.
+- Browser navigation must support both HTTP and HTTPS. Cleartext is allowed at the app network-policy layer for browser navigation and user-initiated browser-originated transfers; provider APIs and RAIN internal requests must enforce HTTPS unless a documented provider endpoint requires otherwise.
 - JavaScript and DOM storage enabled only as required for ordinary browsing; no privileged JavaScript bridge by default.
 - If a JavaScript bridge is later required, restrict it to a strict origin allowlist and expose only non-privileged methods.
 - File/content access from WebView disabled unless a narrowly scoped feature requires it.
@@ -326,7 +326,7 @@ Security requirements:
 - No VIP/Premium/StopAds/billing/payment UI or code path.
 - No Cookie/Authorization/Token/Referer in core events, persisted tasks or logs.
 - WebView unsafe schemes, untrusted intents and JavaScript bridge restrictions.
-- No cleartext network traffic except an explicitly documented local test fixture.
+- No cleartext traffic from provider/internal service clients; HTTP is permitted only for user-visible browser navigation and explicitly user-initiated browser-originated transfers.
 - Dependency/license report and native binary provenance inventory generated before implementation acceptance.
 
 ### 9.4 Capability acceptance
