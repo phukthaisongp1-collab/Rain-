@@ -66,7 +66,10 @@ jobs:
         run: gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest
 
       - name: Generate verified Gradle Wrapper files
-        run: gradle --no-daemon wrapper --gradle-version 9.6.1 --distribution-type bin
+        run: |
+          gradle --no-daemon wrapper --gradle-version 9.6.1 --distribution-type bin
+          printf '\ndistributionSha256Sum=9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14\n' >> gradle/wrapper/gradle-wrapper.properties
+          echo "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
 
       - name: Upload Gradle Wrapper files
         uses: actions/upload-artifact@v4
