@@ -298,16 +298,6 @@ data class FeedGroup(
     val subscriptionIds: List<String>
 )
 
-data class DownloadError(
-    val code: AppErrorCode,
-    val retryable: Boolean
-)
-
-data class StorageError(
-    val code: AppErrorCode,
-    val recoverable: Boolean
-)
-
 enum class PermissionState { NOT_REQUESTED, GRANTED, DENIED, PARTIALLY_GRANTED, REVOKED }
 
 data class AppSettings(
