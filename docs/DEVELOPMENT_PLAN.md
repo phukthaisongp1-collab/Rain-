@@ -162,7 +162,7 @@ For each component:
 | R4 — RAIN Architecture and Specification | Complete (architecture/specification baseline; no implementation/build performed) |
 | R5 — Implementation and Verification | In progress (WO-01 build scaffold; CI verification pending) |
 
-**Current action:** R1–R4 research and architecture specifications are complete. Proceed with the R5 work orders in [WORK_ORDERS.md](WORK_ORDERS.md). WO-01 has started with the Kotlin/Gradle scaffold and debug-only CI; build and installed-base compatibility verification remain pending. Runtime behavior, endpoint freshness, exact dependency provenance/licenses and device compatibility must be verified during R5. See [R4 Exit Checklist](architecture/R4_EXIT_CHECKLIST.md).
+**Current action:** R1–R4 research and architecture specifications are complete. Proceed with the R5 work orders in [WORK_ORDERS.md](WORK_ORDERS.md). WO-01 has started with the Kotlin/Gradle scaffold and debug-only CI; clean build/test and first-install verification remain pending. This repository and app are new (created 2027-01-01); there is no legacy RAIN app, installed-base upgrade, prior signing identity or database to inherit. Runtime behavior, endpoint freshness, exact dependency provenance/licenses and device compatibility must be verified during R5. See [R4 Exit Checklist](architecture/R4_EXIT_CHECKLIST.md).
 ## 7. Owner Mandate: Capability Parity and Delegated Technical Authority
 
 The owner explicitly sets the following project mandate:
