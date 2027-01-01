@@ -159,10 +159,10 @@ For each component:
 | R1 — RAIN-Research Analysis | Complete (static-source analysis; runtime behavior not tested) |
 | R2 — GreenTuber-Research Analysis | Complete (static-source analysis; runtime behavior not tested) |
 | R3 — Cross-Prototype Comparison | Complete (static-source comparison; runtime behavior and license clearance not tested) |
-| R4 — RAIN Architecture and Specification | Ready to start |
-| R5 — Implementation and Verification | Not started |
+| R4 — RAIN Architecture and Specification | Complete (architecture/specification baseline; no implementation/build performed) |
+| R5 — Implementation and Verification | Ready to start |
 
-**Current action:** R1–R3 research and cross-prototype classification are complete at static-source level. Runtime behavior, endpoint freshness, exact dependency provenance/licenses and device compatibility remain explicit R4/R5 verification items. Proceed to R4 using [R1 Analysis](research/R1_RAIN_RESEARCH_ANALYSIS.md), [R2 Analysis](research/R2_GREENTUBER_RESEARCH_ANALYSIS.md), and the completed [Capability Parity Matrix](research/R3_CAPABILITY_PARITY_MATRIX.md).
+**Current action:** R1–R4 research and architecture specifications are complete. Proceed with the R5 work orders in [WORK_ORDERS.md](WORK_ORDERS.md), beginning with repository/build scaffold and compatibility audit. Runtime behavior, endpoint freshness, exact dependency provenance/licenses and device compatibility must be verified during R5. See [R4 Exit Checklist](architecture/R4_EXIT_CHECKLIST.md).
 ## 7. Owner Mandate: Capability Parity and Delegated Technical Authority
 
 The owner explicitly sets the following project mandate:
