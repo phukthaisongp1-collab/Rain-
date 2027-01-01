@@ -326,3 +326,65 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - **Current phase status:** R1 Complete (static source); R2 Complete (static source); R3 Complete (static-source comparison and classification); R4 Complete (architecture/specification baseline); R5 In progress. R3 documentation gate is closed; runtime/provenance risks are explicitly carried into R4/R5 and do not become implied PASS claims.
 - **Next action:** Continue R5 work orders in `docs/WORK_ORDERS.md` without reopening R3. First obtain successful CI build/test evidence for WO-01/WO-02, then proceed through the remaining implementation work orders. Keep the capability matrix as the traceability source and update it only when new implementation/runtime evidence changes a row.
 - **Handoff:** Read the latest `docs/DEVELOPMENT_PLAN.md`, this chronological log, `docs/research/R3_CAPABILITY_PARITY_MATRIX.md`, `docs/architecture/RAIN_ARCHITECTURE.md`, `CORE_CONTRACTS.md`, `WORK_ORDERS.md` and latest CI run. The older sections 8–9 of this log are historical snapshots, not current status.
+
+
+## 22. R5 / WO-01 — scaffold compatibility repair (2027-01-01, Asia/Bangkok)
+
+**Objective and scope**
+- Continue WO-01 repository/build scaffold and compatibility baseline on `main`.
+- Preserve `applicationId com.rain.browser`, `minSdk 23`, `compileSdk 36`, `versionCode 11` (greater than the known installed-base code 10), and `versionName 1.0.0`.
+- Do not modify signing credentials, keystore, signing certificate, release workflow, or create/publish an official APK.
+
+**Starting state**
+- Repository: `phukthaisongp1-collab/Rain-`; branch: `main`.
+- Starting head observed: `800ca8375ac5200d1ecfbeb80e7665e1d49f8e63`.
+- Existing scaffold already contained `:app`, `:core`, Kotlin DSL settings, version catalog, Compose shell, Hilt/KSP, Room, DataStore, WorkManager, Media3, WebKit, and Android CI.
+- No committed Gradle Wrapper files were present: `gradlew`, `gradle/wrapper/gradle-wrapper.jar`, and `gradle/wrapper/gradle-wrapper.properties` returned 404 from the repository contents API.
+
+**Inspection and diagnosis**
+- Inspected `settings.gradle.kts`, root `build.gradle.kts`, `gradle/libs.versions.toml`, `gradle.properties`, `app/build.gradle.kts`, `app/src/main/AndroidManifest.xml`, `MainActivity.kt`, `RainApplication.kt`, `styles.xml`, and `.github/workflows/android-ci.yml`.
+- Inspected CI run `53124039648` / job `164505973559`: dependency resolution proceeded to manifest processing, which failed because `androidx.webkit:webkit:1.18.0` requires minSdk 24 while RAIN is required to retain minSdk 23.
+- Official AndroidX WebKit release notes show 1.15.0 is the stable line that raised minSdk to 23, while 1.16.0 raised it to 24. References: https://developer.android.com/jetpack/androidx/releases/webkit and https://developer.android.com/jetpack/androidx/releases/webkit?authuser=51.
+- Existing app configuration confirms applicationId `com.rain.browser`, minSdk 23, compileSdk 36, targetSdk 36, versionCode 11, versionName 1.0.0. This is configuration evidence only; installed APK signing/database compatibility has not been verified.
+
+**Changes made**
+1. `gradle/libs.versions.toml`: pinned AndroidX WebKit from 1.18.0 to 1.15.0 to retain API 23 support.
+2. `docs/architecture/DEPENDENCY_LICENSE_REGISTER.md`: corrected WebKit version/reason and documented the CI failure and compatibility decision.
+3. `docs/WORK_ORDERS.md`: updated WO-01 remaining-gate status.
+4. `.github/workflows/android-ci.yml`: moved Gradle Wrapper generation and checksum verification before the build; changed build invocation to `./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest :core:test`; uploads generated wrapper files as a CI artifact.
+
+**Commits**
+- Version catalog WebKit pin: `aa3b7fb03feb631091e0ad78cef67a20c2df2785`.
+- Dependency/license register: `ba6757d42455c6bbea6eb5656eae0bb8efd855a2`.
+- Work-order status: `c374b5844c1fcec55cc66c08b486312ad6703714`.
+- CI wrapper/build sequence: `4d0b7b3ddcb8448cee904dd609d24c30476dc4c2`.
+
+**Verification**
+- Verified the changed version catalog and documentation were fetched back from GitHub `main`.
+- New CI run `53125514237` targets commit `4d0b7b3ddcb8448cee904dd609d24c30476dc4c2`; at the time of this entry it was queued, so no successful build/test claim is made.
+- Earlier CI run `53124039648` failed at manifest merge due to WebKit 1.18.0 minSdk 24.
+- No local Gradle build, emulator install, installed-base upgrade test, merged-manifest scan, dependency/license SBOM, or signing-certificate comparison was run in this session.
+
+**Known limitations / open gates**
+- Gradle Wrapper files are still absent from the committed repository. The updated workflow generates, checksum-verifies, and uploads wrapper files at CI time, then uses the generated `./gradlew`; the generated wrapper artifact must still be incorporated into the repository to satisfy a normal clean-checkout wrapper requirement.
+- Existing installed-base APK/signing certificate and Room/database state have not been inspected in this session. Do not infer signing continuity from applicationId/versionCode.
+- Build/test result remains pending; no debug APK is to be treated as official or distributed.
+- The dependency register is an initial pin record, not a completed transitive license/SBOM audit.
+- Manifest's broad HTTP support and permissions remain subject to later security review; do not silently alter product behavior in this scaffold task.
+
+**Current status**
+- WO-01: In progress.
+- WO-02: In progress; its compile/unit-test evidence is pending the same CI run.
+- R5: In progress.
+
+**Next actions**
+1. Check CI run `53125514237`; inspect logs and correct any next build blocker without changing minSdk 23 or compileSdk 36.
+2. Retrieve the generated Gradle Wrapper artifact and commit the verified wrapper files to `main`, or document the exact tooling limitation if artifact transfer cannot be completed.
+3. Retrieve and inspect the actual installed-base APK evidence; compare package/version/signing certificate and database migration assumptions before claiming upgrade compatibility.
+4. Run merged-manifest and resolved dependency scans for ads, billing, analytics, attribution, and licensing; record exact outputs.
+5. Close WO-01 only after clean checkout build/test and installed-base compatibility acceptance are evidenced.
+
+**Handoff**
+- Read this entry, `docs/WORK_ORDERS.md`, and `docs/architecture/DEPENDENCY_LICENSE_REGISTER.md` first.
+- Preserve `minSdk 23`, `compileSdk 36`, `applicationId com.rain.browser`, and versionCode greater than 10.
+- Do not reset/force-update `main`, do not create a feature branch, and do not change signing/release settings.
