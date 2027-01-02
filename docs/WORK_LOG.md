@@ -1058,3 +1058,24 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 **Current status**
 - WO-03 remains **In progress**. The complete Browser implementation is still awaiting successful connected instrumentation and runtime acceptance. The early compile gate and bounded ADB readiness gate are safeguards, not substitutes for those tests.
 - No official APK/release was created or published.
+
+
+## 51. WO-03 — readiness helper preflight correction (2027-01-02, Asia/Bangkok)
+
+**Preflight finding**
+- During final static review of the newly added ADB readiness gate, inspection of the committed shell source found that the CR-trimming argument had been written as `tr -d '\\\\r'` rather than the intended `tr -d '\\r'`. This would remove a literal backslash/letter sequence rather than the carriage-return byte and could prevent `sys.boot_completed` from matching `1`.
+- This defect was caught by source inspection before the #75 run had reached emulator acceptance. CI #75 was already queued/in progress against the earlier helper commit, so its emulator-helper result must not be treated as evidence for the corrected version.
+
+**Correction**
+- Commit `73180bcaef1876dcabf4ad2df07210fa9c3b994f` corrects the helper to use the exact shell expression `tr -d '\\r'`.
+- Re-fetched the committed file from `main` and verified the line is exactly `boot_completed="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)"`.
+- No application source, tests, dependency, manifest or release configuration changed in this correction.
+
+**CI state**
+- CI #75: run `53241881511`, head `4257f10b96e94fa8bd63146002e9fdfffc246e75`; this run predates the corrected helper and is not acceptance evidence for that helper.
+- CI #76: run `53242093387`, head `73180bcaef1876dcabf4ad2df07210fa9c3b994f`; pending at documentation time. It includes the WebView test compile correction, pre-emulator instrumentation compile gate and corrected ADB readiness helper.
+- No pass is claimed for CI #75 or #76 at this time.
+
+**Current status**
+- WO-03 remains **In progress**. Continue to inspect the actual job steps, logs and artifacts for CI #76; require the compile gate and connected instrumentation to pass before considering runtime acceptance.
+- No official APK/release was created or published.
