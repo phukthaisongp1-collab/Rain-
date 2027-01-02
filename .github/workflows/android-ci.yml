@@ -133,8 +133,23 @@ jobs:
           emulator-boot-timeout: 1200
           script: |
             set -euo pipefail
-            if adb shell pm list packages | grep -Fxq "package:com.rain.browser"; then echo "RAIN was unexpectedly preinstalled on the clean emulator."; exit 1; fi
-            adb install app/build/outputs/apk/debug/app-debug.apk
+            mkdir -p build/ci-diagnostics
+            if ! adb shell pm list packages | grep -Fxq "package:com.rain.browser"; then
+              echo "Confirmed clean emulator package state."
+            else
+              echo "RAIN was unexpectedly preinstalled on the clean emulator."
+              exit 1
+            fi
+            if ! adb install app/build/outputs/apk/debug/app-debug.apk; then
+              echo "=== APK install failed; capturing emulator and package-manager diagnostics ==="
+              adb devices -l > build/ci-diagnostics/adb-devices.txt 2>&1 || true
+              adb logcat -b all -d -t 12000 > build/ci-diagnostics/install-failure-logcat.txt 2>&1 || true
+              adb shell dumpsys package > build/ci-diagnostics/package-manager-state.txt 2>&1 || true
+              adb shell dumpsys activity services > build/ci-diagnostics/activity-services.txt 2>&1 || true
+              adb shell service list > build/ci-diagnostics/android-services.txt 2>&1 || true
+              adb shell getprop > build/ci-diagnostics/system-properties.txt 2>&1 || true
+              exit 1
+            fi
             adb shell am start -n com.rain.browser/.MainActivity
             attempt=0; app_pid=""; while [ "$attempt" -lt 12 ]; do app_pid="$(adb shell pidof com.rain.browser | tr -d '\r')"; if [ -n "$app_pid" ]; then break; fi; attempt=$((attempt + 1)); sleep 5; done; if [ -z "$app_pid" ]; then echo "RAIN process was not detected after 60 seconds."; echo "=== Activity state ==="; adb shell dumpsys activity activities; echo "=== Recent Android logcat ==="; adb logcat -d -t 3000; exit 1; fi
             "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -F "package: name='com.rain.browser' versionCode='1' versionName='1.0.0'"
