@@ -28,6 +28,32 @@ on_exit() {
 }
 trap on_exit EXIT
 
+wait_for_emulator_ready() {
+  local deadline=$((SECONDS + 180))
+  local device_state=""
+  local boot_completed=""
+
+  while (( SECONDS < deadline )); do
+    device_state="$(adb get-state 2>/dev/null || true)"
+    if [[ "$device_state" == "device" ]]; then
+      boot_completed="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)"
+      if [[ "$boot_completed" == "1" ]]; then
+        echo "Android emulator is online and boot completed."
+        return 0
+      fi
+    else
+      adb reconnect device >/dev/null 2>&1 || true
+    fi
+    sleep 3
+  done
+
+  echo "Android emulator did not become online and boot-complete within 180 seconds (last state: ${device_state:-unavailable})." >&2
+  adb devices -l > "$DIAGNOSTICS_DIR/emulator-readiness-adb-devices.txt" 2>&1 || true
+  return 1
+}
+
+wait_for_emulator_ready
+
 echo "=== Verify clean emulator package state ==="
 if adb shell pm list packages | grep -Fxq "package:com.rain.browser"; then
   echo "RAIN was unexpectedly preinstalled on the clean emulator."
