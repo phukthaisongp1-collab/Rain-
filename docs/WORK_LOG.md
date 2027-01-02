@@ -1316,3 +1316,25 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - WO-03 remains **In progress**. The API 36 AOSP WebView native trap is unresolved; API 35 baseline verification is pending.
 - The deferred-release ownership correction remains in source and must be retained unless new evidence demonstrates a regression.
 - No official APK/release was created or published.
+
+## 63. WO-03 — complete WebView release-path audit and defer screen-wide teardown (2027-01-02, Asia/Bangkok)
+
+**Follow-up lifecycle audit**
+- After CI #86 repeated the native trap, a full teardown-path audit found that the previous correction covered renderer recovery, Home and tab destruction, but `releaseAll()` still called `destroyView()` immediately for every active WebView.
+- `BrowserScreen` invokes `releaseAll()` from its screen-level `DisposableEffect` when the Browser screen/Activity is disposed. This means the active WebView could still be owned by Compose's `AndroidView` when the controller directly destroyed it.
+- This is another concrete ownership-boundary violation and a plausible explanation for a crash occurring near test teardown. The single-frame Chromium tombstone does not prove that it is the native crash cause; CI must verify the correction.
+
+**Correction**
+- Commit: `f1e1f1383fa753113d704aa8e3cc7fbf05f8ef76`.
+- `releaseAll()` now retires each active WebView through the same ownership-aware path. Detached inactive views are destroyed immediately; attached views are marked pending and destroyed by `onViewReleased()` when Compose calls AndroidView's `onRelease`.
+- The pending-release set is not cleared prematurely during screen disposal, so the Compose release callback can finish cleanup.
+- This completes the ownership-aware teardown coverage for renderer recovery, Home, tab close and whole-screen disposal. No acceptance assertions or security settings were changed.
+
+**Verification**
+- The API 35 workflow attempt triggered by workflow commit `2372666cb60d3dbce96a1a89f1413f334ebe9cb5` may be cancelled by the newer source commit; its outcome must not be used as acceptance evidence unless it completed against the exact source head.
+- The next full CI run must test source head `f1e1f1383fa753113d704aa8e3cc7fbf05f8ef76` on the API 35 emulator, and must pass the complete connected instrumentation suite. Inspect XML/logcat on failure.
+- API 36 AOSP WebView provider 133.0.6943.137's repeatable native SIGTRAP remains tracked for WO-09; API 35 acceptance does not certify API 36 compatibility.
+
+**Current status**
+- WO-03 remains **In progress** pending the CI run for the exact source head above.
+- No official APK/release was created or published.
