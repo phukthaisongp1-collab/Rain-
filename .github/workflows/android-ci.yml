@@ -93,6 +93,9 @@ jobs:
       - name: Build debug and run unit tests
         run: ./gradlew --no-daemon --stacktrace --info :app:assembleDebug :app:testDebugUnitTest :core:check
 
+      - name: Compile Android instrumentation tests before emulator startup
+        run: ./gradlew --no-daemon --stacktrace :app:compileDebugAndroidTestKotlin
+
       - name: Verify merged manifest excludes monetization components
         shell: bash
         run: |

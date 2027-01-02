@@ -33,7 +33,7 @@ class BrowserWebViewSecurityTest {
             assertFalse(settings.allowFileAccessFromFileURLs)
             assertFalse(settings.allowUniversalAccessFromFileURLs)
             assertFalse(settings.javaScriptCanOpenWindowsAutomatically)
-            assertFalse(settings.supportMultipleWindows)
+            assertFalse(settings.supportMultipleWindows())
             assertEquals(
                 WebSettings.MIXED_CONTENT_NEVER_ALLOW,
                 settings.mixedContentMode
