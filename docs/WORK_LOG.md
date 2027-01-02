@@ -1226,3 +1226,14 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Rework the recovery test to exercise the same UI-owned replacement lifecycle as production: request recovery, signal the BrowserScreen listener/state transition, wait for Compose to dispose the old AndroidView and create the replacement, and assert the restored page on that replacement. Avoid manual `addContentView()` and avoid overlapping WebView ownership.
 - Before another CI run, inspect the full test/controller/BrowserScreen lifecycle and add deterministic test synchronization around renderer replacement; then run the focused connected test and full suite. If SIGTRAP remains, capture and compare the new tombstone and provider metadata; no root cause should be declared without stronger evidence.
 - WO-03 remains **In progress**. CI #82 is failed; no full acceptance, official APK or release is claimed.
+
+
+## 59. WO-03 — renderer recovery test now follows Compose ownership (2027-01-02, Asia/Bangkok)
+
+- Source commit: `8a11b6f80425c305327ec810490e352ad89c3c26`.
+- Reworked `BrowserWebViewNavigationTest` recovery phase. It no longer manually attaches a replacement WebView with `Activity.addContentView()` while Compose still owns the destroyed instance.
+- The test now calls the controller recovery operation on the main thread, creates/selects a temporary tab so BrowserScreen disposes the old `AndroidView`, reselects the original tab so BrowserScreen's normal `AndroidView` factory creates the replacement, and verifies `window.location.pathname` on that Compose-owned WebView.
+- Existing redirect, back, forward and reload assertions remain unchanged. Recovery is still asserted; no acceptance requirement was removed or weakened.
+- The test uses tab switching to exercise Compose's actual view ownership/disposal/recreation path. It does not simulate an operating-system renderer process death; that remains a separately documented limitation.
+- CI was automatically triggered by the source commit. No build or connected-test result is claimed until the run completes and its XML/logcat are reviewed.
+- WO-03 remains **In progress**; the CI #82 native SIGTRAP is unresolved until a new connected run passes.
