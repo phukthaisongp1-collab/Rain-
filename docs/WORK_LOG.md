@@ -1172,7 +1172,7 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - The navigation test continues to cover local HTTP redirect, back, forward, reload and fresh-WebView restoration. No renderer-death simulation is claimed.
 
 **Validation state**
-- These are source-level corrections only. No CI run has been started for this commit, and no connected instrumentation pass is claimed.
+- Source/test corrections are committed on main as `c17aedc306b769bcd6fe5756a541779edf90bc86`. Push automatically triggered CI #80 (`53250143210`) against this exact commit; it is in progress at this documentation update. No connected instrumentation pass is claimed until its final XML/logcat evidence is reviewed.
 - Next gate: run the full build and API 36 connected instrumentation suite, inspect XML/logcat again, and keep WO-03 In progress unless every acceptance criterion passes.
 - Known WO-03 limitations remain explicit: browser download transfer is WO-06; `MODE_SAVE` is rejected until a safe save-document workflow exists; real OS renderer death is not force-simulated.
 - No official APK/release was created or published.
