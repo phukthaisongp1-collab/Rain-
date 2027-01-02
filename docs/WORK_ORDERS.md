@@ -121,6 +121,10 @@
 - The test logcat records the RAIN process terminating with native `SIGTRAP` in `libwebviewchromium.so` while the test had launched `MainActivity` and separately instantiated a second `BrowserWebViewController`/WebView. The tombstone contains one unsymbolicated Chromium frame; it does not prove a specific Chromium or application defect.
 - The other 7 connected tests passed, including database recreation, tab/history/bookmark lifecycle, persisted search provider and SAF picker/URI checks.
 
+**Follow-up source commit**
+- Commit `6abd9127f37a8bd47bd20dcd74d2ca43ffd1b3fb` completes the navigation-test fixture change: it obtains the app's injected singleton controller, creates the tab through BrowserGateway, and uses gateway navigation to trigger the real BrowserScreen/WebView composition.
+- The test retains redirect, back, forward, reload and fresh-WebView restoration checks. CI #82 was automatically queued for this exact source commit; no result is claimed yet.
+
 **Corrective action**
 - Replace the test's independently constructed controller with the controller injected into the launched `MainActivity`; create the test tab through the real `BrowserGateway`. This removes the test-only second controller/WebView and exercises the app's actual singleton controller and composition lifecycle.
 - Keep the redirect/back/forward/reload/fresh-WebView assertions intact. This is a test-fixture isolation correction, not a relaxation of the Browser acceptance criteria.

@@ -1196,3 +1196,11 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - The test-source correction and this evidence record are committed together on `main`.
 - The next CI run must pass the connected suite and produce an XML report with zero failures. If the native trap remains, inspect the new per-test logcat/tombstone and continue root-cause analysis rather than retrying unchanged code.
 - WO-03 remains **In progress**. No full acceptance or official release is claimed.
+
+
+## 57. WO-03 — navigation test fixture completed against the real app composition (2027-01-02, Asia/Bangkok)
+
+- Follow-up source commit: `6abd9127f37a8bd47bd20dcd74d2ca43ffd1b3fb`. The test now uses `MainActivity.browserWebViewController` (the app's Hilt singleton) and creates its tab through the real `BrowserGateway`; it no longer creates an independent controller/WebView in the same Activity.
+- The navigation test now exercises the app composition path: create tab, register the listener on the main thread, navigate through BrowserGateway, then assert redirect/back/forward/reload and explicit fresh-WebView restoration. Cleanup removes the listener and destroys only the test tab, leaving the app-scoped controller lifecycle to BrowserScreen.
+- CI #82 was automatically queued for source head `6abd9127f37a8bd47bd20dcd74d2ca43ffd1b3fb`: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53252776082. No compile, emulator or connected-test result is claimed until that run completes.
+- WO-03 remains **In progress**. The fixture correction is not accepted until CI confirms it; if SIGTRAP persists, inspect the new test logcat and native tombstone. No official APK/release was created or published.
