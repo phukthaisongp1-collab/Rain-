@@ -993,3 +993,45 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - WO-03 remains **In progress**. The corrected source has not yet completed build, unit tests, Room KSP schema generation, helper-script validation, emulator install/launch or instrumentation.
 - Next action: run a fresh CI on the corrected commit. If dependency resolution passes, inspect KSP schema output and all compiler/test diagnostics before making any further change.
 - No tests were weakened; no blind retry, app identity, signing or release changes were made. No official APK/release was created or published.
+
+
+## 49. WO-03 — CI #74 instrumentation compile defect and pre-emulator compile gate (2027-01-02, Asia/Bangkok)
+
+**Starting state and exact evidence**
+- Repository: `phukthaisongp1-collab/Rain-`, branch `main`.
+- Starting HEAD: `602c1db5c04ec887d2c69fc269e05afb2568e6e2`.
+- CI #74: run `53237995471`, job `164866414236`, source head `602c1db5c04ec887d2c69fc269e05afb2568e6e2`; result: **failure**.
+- Gradle wrapper verification, debug build, app unit tests, Core checks, merged-manifest monetization scan, runtime dependency exclusion scan and CI helper syntax validation passed.
+- The emulator initially emitted repeated `adb: device offline` while boot readiness was being polled. It later became usable: APK installation succeeded, MainActivity start was attempted, the RAIN process was detected and APK metadata assertions passed. `am start -W` reported a timeout, so this is process-detection evidence only, not a clean Activity launch-time acceptance pass.
+- The definitive job failure was the Android instrumentation Kotlin compile task, not the earlier transient offline messages. Exact compiler output: `BrowserWebViewSecurityTest.kt:36:34 Function invocation 'supportMultipleWindows()' expected.` Gradle failed `:app:compileDebugAndroidTestKotlin`; `:app:connectedDebugAndroidTest` did not execute. No instrumentation test result is claimed.
+
+**Root cause**
+- `WebSettings.supportMultipleWindows()` is a Java getter method exposed as a Kotlin function call in this API surface. The test incorrectly used property syntax `settings.supportMultipleWindows`, which did not compile.
+- This was a test-source compile defect. The CI #74 logs do not establish a failure in the Browser WebView security implementation itself.
+- The repeated `adb: device offline` lines were transient during emulator startup; later ADB operations succeeded. They are not the terminal failure cause for CI #74.
+
+**Changes committed to main**
+- Commit: `4942433936fb3f3d175d61035c0177fb794dbc3c` — `Fix WebView security test and precompile instrumentation [skip ci]`.
+- `app/src/androidTest/kotlin/com/rain/browser/feature/browser/BrowserWebViewSecurityTest.kt`: changed the assertion to invoke `settings.supportMultipleWindows()`.
+- `.github/workflows/android-ci.yml`: added `Compile Android instrumentation tests before emulator startup`, invoking `./gradlew --no-daemon --stacktrace :app:compileDebugAndroidTestKotlin` before manifest scans and emulator boot. This catches Android-test source compilation errors before paying the long emulator startup cost; the later connected test task remains required and is not skipped.
+- The commit used GitHub's `[skip ci]` marker intentionally so documentation and the complete preflight could be updated before starting the next emulator run. No test was weakened or removed.
+
+**Static consistency review performed**
+- Cross-checked the WO-03 work-order acceptance against the current Core BrowserGateway contract, Room schema/DAO, RoomBrowserGateway, DataStore search settings, Google-default/DuckDuckGo provider resolver, external ACTION_VIEW parser and manifest filters, WebView controller/security settings, SAF picker/URI validation, media detector, Compose Browser UI and the API 36 instrumentation sources.
+- Confirmed the implementation and tests are app-owned; Core contracts remain Android-free and do not carry WebView objects, cookies, authorization headers or request-session data.
+- Confirmed tab/history/bookmark persistence and CRUD paths, URL redaction before persistence, persisted search-provider selection, HTTP/HTTPS navigation policy, rejection of unsupported schemes, SAF open/open-multiple behavior and safe handling of cancellation/unreadable content URIs are represented in code/tests.
+- Confirmed the implementation does not add a download engine; the Browser download callback currently reports that transfer management is not yet available and actual transfer orchestration remains WO-06.
+- Confirmed `MODE_SAVE` is intentionally rejected because a safe document-creation flow is not implemented; it is not falsely treated as an upload picker.
+- Confirmed renderer recovery makes one fresh-WebView restoration attempt, but the current instrumentation exercises explicit fresh-WebView restoration rather than forcibly terminating the OS WebView renderer. Actual renderer-death behavior remains an explicit runtime verification gap.
+- Confirmed the CI helper scripts are Bash syntax-checked and diagnostics are captured before emulator teardown. The new pre-emulator Kotlin compile gate addresses the exact defect found in #74 without changing emulator retry semantics or masking failures.
+
+**Current acceptance status**
+- Source correction and CI preflight improvement are committed on `main`.
+- The commit has not yet been run through CI. No unit/instrumentation/runtime pass is claimed for commit `4942433936fb3f3d175d61035c0177fb794dbc3c`.
+- WO-03 remains **In progress**. A fresh CI run must pass the early Android instrumentation compile gate, connected instrumentation suite, API 36 install/launch/process checks and APK metadata assertions. Inspect all test XML/logcat artifacts if any stage fails.
+- Remaining explicit boundaries: renderer process death is not forcibly simulated; actual download transfer is WO-06; file chooser MODE_SAVE is unsupported by design; dependency license/provenance/SBOM clearance remains WO-09.
+- No official APK/release was created or published.
+
+**Handoff**
+- Continue on `main`; do not create a branch or rerun until this documentation commit is present.
+- Trigger a fresh full CI only after the updated Work Orders and Work Log are committed. Do not close WO-03 based on compilation alone.
