@@ -239,3 +239,12 @@ Each work order must report:
 - Evidence per acceptance criterion.
 - Remaining failures and known limitations.
 - Whether the R3 capability row is implemented, partially implemented, blocked or excluded.
+
+
+**Latest runtime evidence — CI #82 (2027-01-02)**
+- Run: `53252776082`, URL: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53252776082; tested source `6abd9127f37a8bd47bd20dcd74d2ca43ffd1b3fb`.
+- Build, unit tests, Core checks, instrumentation compilation, monetization scans and emulator clean-install/launch checks passed. Connected instrumentation: 7/8 passed; the sole failure remains `BrowserWebViewNavigationTest.webViewSupportsRedirectBackForwardReloadAndFreshRendererRestore`.
+- Artifact `18448396310` contains XML and per-test logcat. PID 3740 terminated with native `SIGTRAP` in `libwebviewchromium.so`; the tombstone has one unsymbolicated frame and no Java fatal exception. The underlying root cause remains unproven.
+- The prior duplicate-controller fixture was removed, but that correction did not resolve the crash. Review found the test's recovery phase manually destroys a WebView still owned by Compose and attaches a replacement through `Activity.addContentView()`, bypassing BrowserScreen's production `rendererRevision` recomposition lifecycle. This is a test-lifecycle mismatch and plausible trigger, not confirmed native root cause.
+- Next: make recovery assertions follow the production Compose replacement lifecycle with deterministic synchronization; do not weaken/remove recovery assertions. Inspect fresh tombstone/provider metadata if the crash persists.
+- WO-03 remains **In progress**. No full acceptance or official release is claimed.
