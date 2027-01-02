@@ -59,6 +59,7 @@ class BrowserWebViewController @Inject constructor() {
     }
 
     private val webViews = mutableMapOf<String, WebView>()
+    private val pendingDestroyViews = mutableSetOf<WebView>()
     private val viewContexts = mutableMapOf<String, Context>()
     private val pendingUrls = mutableMapOf<String, String>()
     private val lastKnownUrls = mutableMapOf<String, String>()
@@ -148,7 +149,7 @@ class BrowserWebViewController @Inject constructor() {
         lastKnownUrls.remove(tabId)
         rendererRecoveryAttempts.remove(tabId)
         viewContexts.remove(tabId)
-        webViews.remove(tabId)?.let(::destroyView)
+        webViews.remove(tabId)?.let(::retireView)
     }
 
     fun goBack(tabId: String): Boolean {
@@ -183,7 +184,7 @@ class BrowserWebViewController @Inject constructor() {
         viewContexts.remove(tabId)
         rendererRecoveryAttempts.remove(tabId)
         uiListeners.remove(tabId)
-        webViews.remove(tabId)?.let(::destroyView)
+        webViews.remove(tabId)?.let(::retireView)
     }
 
     fun releaseAll() {
@@ -195,6 +196,13 @@ class BrowserWebViewController @Inject constructor() {
         rendererRecoveryAttempts.clear()
         webViews.values.toList().forEach(::destroyView)
         webViews.clear()
+        pendingDestroyViews.toList().forEach(::destroyView)
+        pendingDestroyViews.clear()
+    }
+
+    fun onViewReleased(view: WebView) {
+        assertMainThread()
+        if (pendingDestroyViews.remove(view)) destroyView(view)
     }
 
     fun recover(tabId: String, url: String) {
@@ -203,9 +211,10 @@ class BrowserWebViewController @Inject constructor() {
             uiListeners[tabId]?.onRendererRecoveryFailed()
             return
         }
-        webViews.remove(tabId)?.let(::destroyView)
+        webViews.remove(tabId)?.let(::retireView)
         pendingUrls[tabId] = url
         lastKnownUrls[tabId] = url
+        uiListeners[tabId]?.onRendererGone()
     }
 
     private fun createWebViewClient(tabId: String): WebViewClient =
@@ -296,22 +305,14 @@ class BrowserWebViewController @Inject constructor() {
                 detail: android.webkit.RenderProcessGoneDetail
             ): Boolean {
                 webViews.remove(tabId)
-                destroyView(view)
+                retireView(view)
 
                 val restoreUrl = lastKnownUrls[tabId]
-                val context = viewContexts[tabId]
                 val attempts = rendererRecoveryAttempts[tabId] ?: 0
-                if (restoreUrl != null && context != null && attempts == 0) {
+                if (restoreUrl != null && attempts == 0) {
                     rendererRecoveryAttempts[tabId] = 1
                     pendingUrls[tabId] = restoreUrl
-                    val recovered = runCatching {
-                        getOrCreate(tabId, context, null)
-                    }.isSuccess
-                    if (recovered) {
-                        uiListeners[tabId]?.onRendererGone()
-                    } else {
-                        uiListeners[tabId]?.onRendererRecoveryFailed()
-                    }
+                    uiListeners[tabId]?.onRendererGone()
                 } else {
                     uiListeners[tabId]?.onRendererRecoveryFailed()
                 }
@@ -351,6 +352,14 @@ class BrowserWebViewController @Inject constructor() {
                 return true
             }
         }
+
+    private fun retireView(view: WebView) {
+        if (view.parent == null) {
+            destroyView(view)
+        } else {
+            pendingDestroyViews.add(view)
+        }
+    }
 
     private fun destroyView(view: WebView) {
         (view.parent as? ViewGroup)?.removeView(view)
