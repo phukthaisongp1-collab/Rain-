@@ -46,11 +46,11 @@ wait_for_emulator_ready() {
       if [[ "$boot_completed" == "1" ]]; then
         package_service="$(timeout 15s adb shell service check package 2>&1 || true)"
         activity_service="$(timeout 15s adb shell service check activity 2>&1 || true)"
-        package_probe="$(timeout 20s adb shell cmd package list packages 2>&1 || true)"
-        settings_value="$(timeout 15s adb shell settings get system screen_off_timeout 2>&1 || true)"
+        package_probe="$(timeout 20s adb shell cmd package list packages 2>&1 | grep -m1 '^package:' || true)"
+        settings_value="$(timeout 15s adb shell settings get system screen_off_timeout 2>&1 | tr -d '\r' || true)"
 
-        if [[ "$package_service" == *"found"* ]] &&
-          [[ "$activity_service" == *"found"* ]] &&
+        if [[ "$package_service" == *": found" ]] &&
+          [[ "$activity_service" == *": found" ]] &&
           grep -q '^package:' <<< "$package_probe" &&
           [[ "$settings_value" =~ ^[0-9]+$ ]]; then
           stable_checks=$((stable_checks + 1))
