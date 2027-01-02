@@ -889,3 +889,31 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Read this entry together with Section 44.
 - Preserve the distinction between source/unit-test success and emulator runtime failure.
 - Continue on `main`; do not create branches, weaken tests, or publish an official APK.
+
+
+## 46. WO-03 — CI #71 root cause: emulator runner executes script lines in separate shells (2027-01-02, Asia/Bangkok)
+
+**Result and comparison**
+- CI run #71: `53228600191`, source commit `79b406f118959f8f9dfd42c944c2e9210c8c6563`, failed in the Android API 36 emulator step.
+- This is **not the same underlying failure as CI #70**. CI #70 reached `adb install` and failed with Android Package Manager `Broken pipe (32)`. CI #71 did not execute `adb install` at all.
+- Exact CI #71 error: `/usr/bin/sh: 1: Syntax error: end of file unexpected (expecting "fi")`.
+- The emulator itself booted successfully (reported boot completed after approximately 648 seconds). Build, unit/core checks, manifest scan and runtime dependency scan passed.
+- The diagnostic artifact exists, but contains no emulator dump files because the shell syntax error occurred before the install/diagnostic branch.
+
+**Root cause**
+- `reactivecircus/android-emulator-runner@v2` executes each newline-delimited script command in its own `/usr/bin/sh -c` invocation.
+- The previous workflow correction introduced multi-line POSIX `if ... then ... fi` blocks. The opening `if` and closing `fi` were sent to separate shell processes, producing the exact syntax error.
+- This is the same **workflow command-boundary pitfall** previously encountered and fixed in CI run `53129723726`; it was inadvertently reintroduced while adding install diagnostics. It is a workflow scripting regression, not an Android package-manager or Browser source failure.
+
+**Correction**
+- Workflow commit: `b22ecf42d06d723088ab7b1279d2885e4e3d451a`.
+- Both emulator package-state and APK-install conditionals are now single physical shell lines, keeping each `if/then/else/fi` construct in one shell invocation.
+- Install failure diagnostic commands remain guarded individually with `|| true`; the branch still exits non-zero after attempting capture, so diagnostics cannot hide installation failure.
+- No Browser source, dependencies, app identity, permissions or release settings changed.
+
+**Current status and next steps**
+- WO-03 remains In progress.
+- CI #71 provides no evidence about whether the original Package Manager Broken pipe from #70 is fixed or reproducible; the install step was never reached.
+- Run a fresh CI on the corrected workflow. If installation fails again, inspect the newly captured logcat/package-manager artifact before any further changes.
+- Do not weaken acceptance checks or mark emulator/runtime acceptance complete.
+- No official APK/release was created or published.
