@@ -1079,3 +1079,37 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 **Current status**
 - WO-03 remains **In progress**. Continue to inspect the actual job steps, logs and artifacts for CI #76; require the compile gate and connected instrumentation to pass before considering runtime acceptance.
 - No official APK/release was created or published.
+
+
+## 52. WO-03 — CI #76 Android system_server watchdog failure and stable-service readiness gate (2027-01-02, Asia/Bangkok)
+
+**CI #76 result and passing gates**
+- Run: `53242093387`, URL: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53242093387.
+- Tested source head: `73180bcaef1876dcabf4ad2df07210fa9c3b994f`.
+- Passed: Gradle Wrapper verification, debug build, app unit tests, Core checks, Android instrumentation Kotlin compilation, merged-manifest monetization scan, runtime dependency exclusion scan and Bash helper syntax validation.
+- Emulator boot reported `sys.boot_completed=1` after approximately 627 seconds. The previous readiness gate accepted this property and proceeded to package checks/install.
+- APK installation failed with exact error: `adb: failed to install app/build/outputs/apk/debug/app-debug.apk: cmd: Failure calling service package: Broken pipe (32)`.
+- Artifact `android-instrumentation-diagnostics`: ID `18443507178`, SHA-256 `871e1517cb4b8fc902c9baeaea03c3b7eae6f9c98b4e0e2f07fa38b7e5218011`. The artifact was downloaded and its emulator logcat inspected; the diagnostic files confirm the device was still listed as online even though Android system services had failed.
+
+**Root cause established from logcat**
+- Android `system_server` PID 637 was killed by the Android Watchdog. Exact log: `*** WATCHDOG KILLING SYSTEM PROCESS: Blocked in handler on main thread (main) for 74s`.
+- The Watchdog's main-thread stack was blocked in `android.app.LoadedApk.getClassLoader` while handling service creation via `ActivityThread.handleCreateService`.
+- Logcat then records `*** GOODBYE!`, zygote reporting that `system_server` terminated, `DeadSystemException` in other system processes and `Failure calling service package: Broken pipe (32)` from the install command. The Settings service also became unavailable.
+- This is an Android API 36 emulator/system_server startup failure. It is not a RAIN app crash: the APK was not installed, and no RAIN process or connected instrumentation ran. The earlier `sys.boot_completed=1` property alone was insufficient to prove Package Manager/Activity Manager/Settings were healthy.
+
+**Readiness-gate correction**
+- Commit `21f769d936b20d74349971f7d5f6866f53a80f01` adds Package Manager, Activity Manager, package-list and Settings probes, requires three consecutive healthy checks and extends the bounded post-boot readiness window to 600 seconds.
+- Commit `90a32540fe5a917876e9f5087620b5536261012a` tightens those probes: service checks must end in the exact `: found` result, package listing must return a `package:` row, and Settings must return a numeric screen-off timeout. Each ADB probe has a command timeout; the readiness window remains bounded and reports the last unhealthy service state. The helper does not attempt APK installation until the system services pass all three consecutive checks.
+- The gate does not retry a failed APK install or convert a broken Package Manager into success. If the emulator never stabilizes, it fails before installation and captures diagnostics.
+- Local preflight: `bash -n` passed for the readiness function, and a mocked ADB run passed the three-consecutive-probe success path. This is helper-level validation only, not Android emulator acceptance.
+
+**CI #77**
+- Run: `53244181573`, URL: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53244181573.
+- Source head: `90a32540fe5a917876e9f5087620b5536261012a`.
+- Status at documentation time: in progress. No result is claimed yet.
+
+**Current status and handoff**
+- WO-03 remains **In progress**. CI #76 proves the instrumentation sources now compile, but connected tests have not executed because the emulator system server died before installation.
+- Inspect CI #77's actual step results, logs and artifact. Require stable Android system services, clean install, app launch/process checks, APK metadata and all connected instrumentation tests before closing WO-03.
+- Renderer process death is not forcibly simulated; actual download transfer remains WO-06; file chooser `MODE_SAVE` is intentionally unsupported; dependency license/provenance/SBOM clearance remains WO-09.
+- No official APK/release was created or published.
