@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class BrowserDatabasePersistenceTest {
     @Test
-    fun browserTabsHistoryAndBookmarksSurviveDatabaseRecreation() = runBlocking {
+    fun browserTabsHistoryAndBookmarksSurviveDatabaseRecreation(): Unit = runBlocking {
         val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
         val databaseName = "browser-test-${UUID.randomUUID()}.db"
         val firstDatabase = createDatabase(context, databaseName)

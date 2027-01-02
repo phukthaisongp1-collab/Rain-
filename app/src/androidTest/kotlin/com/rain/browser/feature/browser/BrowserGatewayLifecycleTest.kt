@@ -22,7 +22,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class BrowserGatewayLifecycleTest {
     @Test
-    fun tabsCanBeCreatedSelectedClosedAndRestored() = runBlocking {
+    fun tabsCanBeCreatedSelectedClosedAndRestored(): Unit = runBlocking {
         val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
         val databaseName = "browser-gateway-${java.util.UUID.randomUUID()}.db"
         val database = Room.databaseBuilder<BrowserDatabase>(context, databaseName)

@@ -3,8 +3,11 @@ package com.rain.browser.feature.browser
 import android.webkit.WebChromeClient
 import android.webkit.ValueCallback
 import android.net.Uri
+import android.view.ViewGroup
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.rain.browser.MainActivity
 import com.rain.browser.feature.browser.engine.BrowserWebViewController
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -23,13 +26,14 @@ class BrowserWebViewNavigationTest {
     @Test
     fun webViewSupportsRedirectBackForwardReloadAndFreshRendererRestore() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val context = instrumentation.targetContext
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
         val server = LocalBrowserTestServer()
         val controller = BrowserWebViewController()
         val expectedPath = AtomicReference<String>("")
         val pageFinished = AtomicReference(CountDownLatch(1))
 
-        controller.setUiListener("navigation-test", object : BrowserWebViewController.UiListener {
+        instrumentation.runOnMainSync {
+            controller.setUiListener("navigation-test", object : BrowserWebViewController.UiListener {
             override fun onPageStarted(url: String) = Unit
             override fun onPageFinished(
                 url: String,
@@ -54,7 +58,8 @@ class BrowserWebViewNavigationTest {
                 return true
             }
             override fun onDownloadRequested(url: String, mimeType: String?, contentLength: Long) = Unit
-        })
+            })
+        }
 
         fun expect(path: String) {
             expectedPath.set(path)
@@ -72,8 +77,9 @@ class BrowserWebViewNavigationTest {
             val firstUrl = server.url("/page-one")
             val redirectUrl = server.url("/redirect")
 
-            instrumentation.runOnMainSync {
-                val view = controller.getOrCreate("navigation-test", context, null)
+            scenario.onActivity { activity ->
+                val view = controller.getOrCreate("navigation-test", activity, null)
+                activity.addContentView(view, ViewGroup.LayoutParams(1, 1))
                 expect("/page-one")
                 view.loadUrl(firstUrl)
             }
@@ -103,14 +109,18 @@ class BrowserWebViewNavigationTest {
             }
             awaitExpectedPage()
 
-            instrumentation.runOnMainSync {
+            scenario.onActivity { activity ->
                 expect("/page-one")
                 controller.recover("navigation-test", firstUrl)
-                controller.getOrCreate("navigation-test", context, null)
+                val restoredView = controller.getOrCreate("navigation-test", activity, null)
+                if (restoredView.parent == null) {
+                    activity.addContentView(restoredView, ViewGroup.LayoutParams(1, 1))
+                }
             }
             awaitExpectedPage()
         } finally {
             instrumentation.runOnMainSync { controller.releaseAll() }
+            scenario.close()
             server.close()
         }
     }

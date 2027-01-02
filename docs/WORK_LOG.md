@@ -1152,3 +1152,27 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 
 - Corrected the success log message in `ci/run_android_emulator.sh` to state the implemented threshold accurately: 19 consecutive successful service probes over at least 90 seconds. The threshold and readiness behavior are unchanged from commit `ed10fb9a306d13bc239b350082c6cde3c2d2cf1f`.
 - This documentation/source wording-only correction was committed with `[skip ci]` so it does not cancel the in-progress CI #78 run. CI #78 tests the same readiness behavior; no test result is implied by this message correction.
+
+
+
+## 55. WO-03 — CI connected-test failures isolated; instrumentation fixtures corrected (2027-01-02, Asia/Bangkok)
+
+**Evidence reviewed**
+- CI run `53245812017` completed with failure after the API 36 AOSP emulator passed the 90-second Package Manager/Activity Manager/Settings readiness gate, clean APK install, MainActivity launch, process detection and APK metadata assertions.
+- The connected-test XML report contains 9 test cases and 4 failures:
+  - `BrowserDatabasePersistenceTest.initializationError`: JUnit rejected the test method because its inferred Kotlin return type was not `void` (`Context.deleteDatabase` returns Boolean).
+  - `BrowserGatewayLifecycleTest.initializationError`: same JUnit invalid-test-method rule; the final cleanup expression returned Boolean.
+  - `BrowserWebViewNavigationTest`: controller correctly rejected `setUiListener` from the instrumentation worker thread; it requires the Android main thread.
+  - `BrowserWebViewSecurityTest`: the test process terminated with native `SIGTRAP` inside the emulator's `libwebviewchromium.so`; the report has no Java assertion message. The crash's underlying Chromium cause is not established and is not represented as a proven app defect.
+- CI logcat confirms the WebView provider loaded and the native trap occurred during this security test. This is separate from the earlier emulator `system_server` Watchdog/device-offline failures.
+
+**Corrections**
+- Both coroutine-backed Android tests now explicitly declare `: Unit`, satisfying JUnit 4's void test-method requirement while retaining existing assertions and cleanup.
+- WebView instrumentation now registers the UI listener on the main thread and creates/attaches WebViews with the real `MainActivity` context. The security test uses an Activity-backed lifecycle rather than the instrumentation target application context. Security assertions are unchanged.
+- The navigation test continues to cover local HTTP redirect, back, forward, reload and fresh-WebView restoration. No renderer-death simulation is claimed.
+
+**Validation state**
+- These are source-level corrections only. No CI run has been started for this commit, and no connected instrumentation pass is claimed.
+- Next gate: run the full build and API 36 connected instrumentation suite, inspect XML/logcat again, and keep WO-03 In progress unless every acceptance criterion passes.
+- Known WO-03 limitations remain explicit: browser download transfer is WO-06; `MODE_SAVE` is rejected until a safe save-document workflow exists; real OS renderer death is not force-simulated.
+- No official APK/release was created or published.
