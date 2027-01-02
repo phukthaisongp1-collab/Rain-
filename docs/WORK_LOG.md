@@ -784,7 +784,7 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 
 **Verification**
 - Static source review and repository preflight completed before commit.
-- Automated unit tests and Android CI have **not yet been run for this commit**. Do not mark this slice as CI-passed until a workflow run on the exact commit completes.
+- Android CI run `53221420617` (run #68) was triggered for the exact source commit `b67a36805c8826dc1e0b627a11192e51ded1181e`; the run is currently `in_progress` at Android SDK setup. Gradle build and unit-test steps have not yet started, so no test result is claimed.
 - No runtime/device behavior is claimed as verified.
 - No official APK/release was created or published.
 
