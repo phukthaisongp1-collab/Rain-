@@ -1035,3 +1035,26 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 **Handoff**
 - Continue on `main`; do not create a branch or rerun until this documentation commit is present.
 - Trigger a fresh full CI only after the updated Work Orders and Work Log are committed. Do not close WO-03 based on compilation alone.
+
+
+## 50. WO-03 — bounded ADB readiness gate before emulator acceptance (2027-01-02, Asia/Bangkok)
+
+**Starting state**
+- Starting HEAD: `c84831e7512b082dc31bdc185392efde0f34be67`, after the #74 instrumentation compile correction and its Work Orders/Work Log update.
+- CI #74 showed repeated `adb: device offline` during emulator boot polling, followed by successful ADB install/process/metadata commands. The terminal #74 failure remained the Android instrumentation Kotlin compile error already fixed in Section 49.
+
+**Change**
+- Commit `4257f10b96e94fa8bd63146002e9fdfffc246e75` updates `ci/run_android_emulator.sh`.
+- Added a bounded readiness gate before package-state checks: require ADB state `device` and `sys.boot_completed=1`; if ADB reports offline/unavailable, issue `adb reconnect device` and retry at 3-second intervals for at most 180 seconds.
+- On readiness timeout, save `adb devices -l` output in the diagnostics directory and return non-zero. The existing EXIT trap captures the broader emulator diagnostics. The gate does not ignore an offline device, skip install/launch checks or turn a failed emulator into a pass.
+- This is a defensive readiness check for transient ADB state; it does not claim that it fixes the GitHub-hosted emulator infrastructure or replace the required runtime evidence.
+
+**CI triggered**
+- Fresh CI #75: run `53241881511`, URL https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53241881511.
+- Source head: `4257f10b96e94fa8bd63146002e9fdfffc246e75`.
+- At documentation time the run was queued; no build, unit, emulator or instrumentation result is claimed yet.
+- This run includes the Section 49 fix: `:app:compileDebugAndroidTestKotlin` is now run before emulator startup.
+
+**Current status**
+- WO-03 remains **In progress**. The complete Browser implementation is still awaiting successful connected instrumentation and runtime acceptance. The early compile gate and bounded ADB readiness gate are safeguards, not substitutes for those tests.
+- No official APK/release was created or published.
