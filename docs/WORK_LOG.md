@@ -800,3 +800,15 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - WO-03: In progress. The first implementation slice is committed; acceptance remains open.
 - First inspect the CI result for source commit `b67a36805c8826dc1e0b627a11192e51ded1181e`. Fix compile/test failures from a complete preflight review before rerunning CI.
 - Continue on `main`; do not create a feature branch, change the architecture or release configuration, or publish an official APK.
+
+
+## 43. WO-03 — first CI failure diagnosis and compile correction (2027-01-02, Asia/Bangkok)
+
+- CI run #68 (`53221420617`) for source commit `b67a36805c8826dc1e0b627a11192e51ded1181e` completed with **failure** during `:app:compileDebugKotlin`; no unit tests, manifest scans, emulator install or runtime checks ran.
+- Exact compiler diagnostic: `BrowserScreen.kt:65:38 Null cannot be a value of a non-null type WebViewClient`.
+- Root cause: the disposal callback attempted to assign null to `WebView.webViewClient`, whose Kotlin-visible setter requires a non-null `WebViewClient`. The view is stopped and destroyed on disposal, so explicitly clearing that client was unnecessary.
+- Corrected `BrowserScreen.kt` by removing only the invalid `webViewClient = null` assignment; retained stopLoading, clearing WebChromeClient and destroy.
+- Fix commit: `2eb09b1d617019331bbb8100af8be75b044bd5d5` on `main`.
+- CI run #68 verified Gradle Wrapper checksum and setup but failed at Kotlin compilation. No tests or runtime checks are claimed as passed.
+- Next action: inspect the full compiler output for the exact fix, then run a fresh CI against fix commit `2eb09b1d617019331bbb8100af8be75b044bd5d5`. If it fails again, collect all compiler diagnostics and perform a complete preflight pass before the next run.
+- WO-03 remains In progress. No official APK/release was created or published.
