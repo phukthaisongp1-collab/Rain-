@@ -54,7 +54,7 @@ wait_for_emulator_ready() {
           grep -q '^package:' <<< "$package_probe" &&
           [[ "$settings_value" =~ ^[0-9]+$ ]]; then
           stable_checks=$((stable_checks + 1))
-          if (( stable_checks >= 3 )); then
+          if (( stable_checks >= 19 )); then
             echo "Android emulator is online; Package Manager, Activity Manager and Settings responded successfully in three consecutive probes."
             return 0
           fi
