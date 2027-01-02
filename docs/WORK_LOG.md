@@ -752,3 +752,51 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 **Implementation and documentation commits**
 - Feature consumer source: `5ede8175660f48b1bdb7d5094faafad40331dbc0`.
 - WO-02 status closeout: `0fc9bd267afc4249bccc7c3a176c1d6fa3ffd0c8`.
+
+
+## 42. WO-03 — begin browser engine and Google search foundation (2027-01-02, Asia/Bangkok)
+
+**Objective and starting state**
+- Work order: WO-03 Browser foundation; prerequisite WO-02 is Complete.
+- Branch: `main`; starting commit: `7d081c7ac63dc05f31e207e876df7057bb866f3b`.
+- Owner confirmed Google as the default browser search provider. The architecture's configurable search-provider setting remains a later settings integration; this initial slice uses Google as the default.
+- Initial inspection found the Browser navigation destination was still a placeholder. No WebView adapter, address/query classifier or browser persistence implementation existed in the current app source.
+
+**Inspection / reverse-engineering inputs**
+- Re-read `docs/WORK_ORDERS.md`, `docs/architecture/RAIN_ARCHITECTURE.md`, `docs/architecture/CORE_CONTRACTS.md`, `docs/architecture/SECURITY_THREAT_MODEL.md`, `docs/architecture/DATA_MODEL.md`, `docs/research/R1_RAIN_RESEARCH_ANALYSIS.md` and `docs/research/R3_CAPABILITY_PARITY_MATRIX.md`.
+- R1 records the RAIN-Research BrowserActivity/WebView path, home/search surface, navigation controls, tab coordinator and history/bookmark activity families. R1 explicitly leaves detailed tab lifecycle, persistence, file chooser and full runtime behavior unverified. No decompiled prototype code or native binary was copied.
+- R4 architecture selects Android System WebView behind an engine adapter, allows ordinary HTTP/HTTPS navigation, disables file/content access, avoids a privileged JavaScript bridge, keeps WebView cookies private and rejects unsafe URL schemes.
+
+**Changes committed**
+- Added `app/src/main/kotlin/com/rain/browser/feature/browser/domain/BrowserInputResolver.kt`: resolves explicit HTTP/HTTPS URLs and host-like inputs directly; routes plain text queries to Google Search using UTF-8 URL encoding; empty input returns the existing typed invalid-input result.
+- Added `app/src/main/kotlin/com/rain/browser/feature/browser/engine/BrowserWebViewEngine.kt`: configures Android System WebView, enables JavaScript/DOM storage for normal browsing, disables file/content access and third-party cookies, blocks non-HTTP(S) navigation, disables popup windows and exposes navigation/progress/error callbacks. No JavaScript bridge or cookie export is introduced.
+- Added `app/src/main/kotlin/com/rain/browser/feature/browser/ui/BrowserScreen.kt`: replaces the Browser placeholder with a Home/search surface, address entry, Google default search, Back/Forward/Reload/Home controls and WebView host.
+- Updated `app/src/main/kotlin/com/rain/browser/navigation/RainNavigation.kt` to display BrowserScreen for the Browser destination; other destinations remain unchanged placeholders.
+- Added `app/src/test/kotlin/com/rain/browser/feature/browser/domain/BrowserInputResolverTest.kt` covering explicit URLs, host-like input, Google query routing and empty input.
+- Source commit: `b67a36805c8826dc1e0b627a11192e51ded1181e` on `main`.
+
+**Preflight / security review**
+- Existing INTERNET permission is present; no new permission or dependency was added.
+- Existing Android System WebView dependency is already declared in the version catalog.
+- URL validation is HTTP/HTTPS-only at the WebView boundary. File/content access is disabled, third-party cookies are disabled, popups are rejected and no privileged JavaScript bridge is registered.
+- The initial UI owns one live WebView only. Multi-tab lifecycle and state restoration are not implemented in this slice.
+- Search provider selection is not yet persisted; Google is currently hard-coded as the default pending the SettingsGateway/DataStore integration.
+
+**Verification**
+- Static source review and repository preflight completed before commit.
+- Automated unit tests and Android CI have **not yet been run for this commit**. Do not mark this slice as CI-passed until a workflow run on the exact commit completes.
+- No runtime/device behavior is claimed as verified.
+- No official APK/release was created or published.
+
+**Remaining WO-03 work**
+1. Add tab coordinator, per-tab WebView lifecycle, switch/close/restore and renderer-process recovery.
+2. Implement Room persistence for browser tabs, history and bookmarks with CRUD, retention and process-recreation tests.
+3. Implement secure SAF-backed file chooser and validated external-intent handling.
+4. Add browser-originated download/media signal handling without exporting cookies or sensitive headers.
+5. Integrate a configurable search-provider setting while retaining Google as the initial default.
+6. Add end-to-end navigation, redirect, reload, back/forward, tab, history/bookmark, SAF revocation, unsafe-scheme and process-death acceptance tests.
+
+**Current status / handoff**
+- WO-03: In progress. The first implementation slice is committed; acceptance remains open.
+- First inspect the CI result for source commit `b67a36805c8826dc1e0b627a11192e51ded1181e`. Fix compile/test failures from a complete preflight review before rerunning CI.
+- Continue on `main`; do not create a feature branch, change the architecture or release configuration, or publish an official APK.
