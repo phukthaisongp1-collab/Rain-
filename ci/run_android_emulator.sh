@@ -36,7 +36,7 @@ wait_for_emulator_ready() {
   while (( SECONDS < deadline )); do
     device_state="$(adb get-state 2>/dev/null || true)"
     if [[ "$device_state" == "device" ]]; then
-      boot_completed="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)"
+      boot_completed="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
       if [[ "$boot_completed" == "1" ]]; then
         echo "Android emulator is online and boot completed."
         return 0
