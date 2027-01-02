@@ -728,3 +728,27 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - WO-02 remains In progress pending the new CI run.
 - WO-03 remains Not started; do not begin browser engine implementation before WO-02 acceptance closes.
 - No official APK or release was created or published.
+
+
+## 41. WO-02 — acceptance complete after feature consumer CI (2027-01-02, Asia/Bangkok)
+
+**Validation evidence**
+- GitHub Actions run `53174619534` completed with conclusion `success` on source commit `5ede8175660f48b1bdb7d5094faafad40331dbc0`.
+- Job `debug-build` (`164664273952`) completed successfully.
+- Committed Gradle Wrapper and checksum verification passed.
+- `:app:assembleDebug`, `:app:testDebugUnitTest` and `:core:check` passed. This compiles the new `:app/feature/browser/domain/BrowserTabCommands.kt` consumer against the existing Core contracts.
+- Merged-manifest monetization exclusion scan and debug runtime dependency exclusion scan passed.
+- Android API 36 emulator booted; clean install of `app-debug.apk` succeeded; `com.rain.browser/.MainActivity` launched and the process was detected.
+- APK metadata assertions passed: application ID `com.rain.browser`, versionCode `1`, versionName `1.0.0`, minSdk `23`, targetSdk `36`.
+- Job log explicitly confirms `:app:compileDebugAndroidTestKotlin` and `:app:connectedDebugAndroidTest` ran on API 36; the instrumentation Gradle invocation ended `BUILD SUCCESSFUL`.
+- CI run: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53174619534
+
+**Acceptance decision**
+- The final outstanding criterion—an actual feature-package consumer compiling against Core contracts—is now supported by source and CI evidence.
+- WO-02 acceptance criteria are satisfied. WO-02 is marked Complete in `docs/WORK_ORDERS.md`.
+- WO-03 is now unblocked and remains Not started; no WO-03 implementation was included in this closeout.
+- No official APK or release was created or published.
+
+**Implementation and documentation commits**
+- Feature consumer source: `5ede8175660f48b1bdb7d5094faafad40331dbc0`.
+- WO-02 status closeout: `0fc9bd267afc4249bccc7c3a176c1d6fa3ffd0c8`.
