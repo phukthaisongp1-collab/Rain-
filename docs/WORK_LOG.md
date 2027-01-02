@@ -1259,3 +1259,37 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Next CI must confirm the fixed readiness loop no longer exits on an empty diagnostic value. If system_server is killed again, inspect the complete Watchdog trace and emulator resource/runtime configuration; do not classify it as an app test failure.
 - Once the emulator remains stable, verify clean install/launch and run the full connected suite; then inspect XML/logcat for the WebView recovery test. Do not weaken assertions or claim renderer-process-death coverage from the tab-switch recreation test.
 - No official APK/release was created or published.
+
+## 61. WO-03 — CI #84 WebView crash evidence and ownership-safe teardown correction (2027-01-02, Asia/Bangkok)
+
+**CI #84 evidence**
+- Run: `53285230624`, URL: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53285230624.
+- Tested source head: `f5d557c15a7ef3ee37cfe9e37bd78dfa5784e117`.
+- Passed: Gradle Wrapper verification, debug build, app unit tests, Core checks, Android instrumentation Kotlin compilation, merged-manifest monetization scan, runtime dependency exclusion scan, CI helper syntax validation, API 36 emulator readiness, clean APK install, MainActivity launch/process detection and APK metadata assertions.
+- Connected instrumentation executed 8 tests: 7 passed and 1 failed. The only failure was `BrowserWebViewNavigationTest.webViewSupportsRedirectBackForwardReloadAndFreshRendererRestore`.
+- Artifact ID: `18461067939`; SHA-256: `2a0b2ab57e23020a5f0a9bcf6f4c831db6560ee1077f8d7282991eaddb0f19d3`.
+- Per-test logcat records RAIN PID 3577 terminating with `SIGTRAP`, code 128 (`SI_KERNEL`), at `/product/app/webview/webview.apk!libwebviewchromium.so`, BuildId `3fed08901ee0e6620bf486e4e9e34fba0a577d62`. The tombstone has one unsymbolicated frame. It does not prove a Chromium defect or identify a specific application call as the cause.
+- The crash occurred in the WebView navigation/recovery instrumentation. Other connected tests passed; no full WO-03 acceptance is claimed.
+
+**Source-level lifecycle finding**
+- `BrowserWebViewController.recover()` removed the WebView from its controller map and immediately called `destroyView()`, even while the Compose `AndroidView` still owned the instance. Removing the parent and destroying the platform WebView did not notify Compose that the old instance had become invalid; the test had to switch tabs to force disposal.
+- The production `onRenderProcessGone()` path also eagerly destroyed the old view and created a replacement before Compose performed its keyed replacement. This allowed controller and Compose ownership lifecycles to overlap.
+- This is a concrete lifecycle inconsistency and a plausible trigger for the native failure, not a proven native crash root cause.
+
+**Correction committed to main**
+- `375e08c19ae8f6cf3575eb8c9f27a774477886d5`: controller now retires attached WebViews and defers destruction until the Compose owner releases them; the renderer recovery path queues the safe restore URL and signals the UI instead of eagerly constructing a replacement.
+- `501c47655b55f2b62f1a58a48dbc83e7c0a17c0f`: BrowserScreen wires AndroidView's `onRelease` callback to the controller so retired views are destroyed at the Compose release boundary.
+- The same deferred-release behavior is used by tab destruction and Home navigation when their WebViews are still attached. Inactive detached views can still be destroyed immediately.
+- No navigation/recovery assertion was removed, disabled or weakened. No dependencies, manifest permissions, application identity, signing or release settings changed.
+
+**Verification**
+- CI #85: run `53288782976`, source head `375e08c19ae8f6cf3575eb8c9f27a774477886d5`; automatically triggered by the controller commit.
+- CI #86: run `53288790966`, source head `501c47655b55f2b62f1a58a48dbc83e7c0a17c0f`; current full verification run after the Compose onRelease integration.
+- At this entry's creation, #86 is pending/in progress. No compile, connected instrumentation, renderer recovery or full acceptance pass is claimed for these corrections yet.
+- Review the final #86 job result, XML report and per-test logcat. If the native crash persists, use the new tombstone/provider evidence to continue diagnosis; do not retry unchanged code or weaken assertions.
+
+**Current status**
+- WO-03 remains **In progress** until the corrected source passes build, unit tests, clean API 36 install/launch, all connected instrumentation tests and the stated acceptance checks.
+- Real OS renderer-process death still needs runtime evidence; the explicit fresh-WebView restoration test does not by itself prove forced process-death recovery.
+- Actual download transfer remains WO-06; file chooser `MODE_SAVE` remains intentionally unsupported until a safe save-document workflow is implemented; full license/provenance/SBOM clearance remains WO-09.
+- No official APK/release was created or published.
