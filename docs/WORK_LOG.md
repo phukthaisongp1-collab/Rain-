@@ -850,3 +850,42 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - These are source-level/preflight corrections only. They have not yet been compiled or run on the emulator at the time of this entry.
 - The next CI run must provide the exact instrumentation failure details if a test still fails. Do not mark WO-03 Complete based on compilation or a partial runtime gate.
 - No official APK/release was created or published.
+
+
+## 45. WO-03 — CI #70 emulator install failure and diagnostic correction (2027-01-02, Asia/Bangkok)
+
+**Starting evidence**
+- Source/workflow commit under test: `8cea13a3005b37018ae8af180b174e6002ccf6b5`.
+- GitHub Actions run #70: `53226007909`; job `debug-build` ID `164827669969`; result: **failure**.
+- Completed steps: Gradle Wrapper verification, debug build, app unit tests, core checks, merged-manifest monetization scan and runtime dependency exclusion scan all passed.
+- Failure occurred in step `Verify clean install and first launch on Android API 36`, before the APK could be installed or the app launched.
+- Emulator reported boot complete after approximately 711 seconds. The exact install error was: `adb: failed to install app/build/outputs/apk/debug/app-debug.apk: cmd: Failure calling service package: Broken pipe (32)`.
+- The job uploaded artifact `android-instrumentation-diagnostics` (artifact ID `18437361049`), but because the failure occurred before the instrumentation diagnostic capture block, the artifact contained only unit-test XML/binary results; it did not contain emulator logcat or package-manager state.
+- Unit-test XML confirms all 8 `BrowserInputResolverTest` tests and all 3 `AppNavigationCatalogTest` tests passed with zero failures.
+
+**Diagnosis**
+- This run does not establish a Browser source-code defect. It failed in Android's package installation service before app launch and before instrumentation.
+- The specific underlying cause of the package-manager pipe failure remains **unknown / not yet verified**, because the previous workflow captured emulator diagnostics only after installation and launch.
+- No speculative Browser code changes were made in response to this failure.
+
+**Workflow correction**
+- Commit `79b406f118959f8f9dfd42c944c2e9210c8c6563` updates `.github/workflows/android-ci.yml`.
+- The emulator script now creates the diagnostics directory before installation. If `adb install` fails, it preserves ADB device state, full-buffer logcat, package-manager dumpsys, activity services, Android service registry and system properties before returning failure.
+- The original failing exit status is preserved; diagnostics do not convert a failed installation into a passing job.
+- This change is diagnostic-only. It does not retry installation or hide the failure, and it does not change Browser implementation, dependencies, permissions, application identity or release configuration.
+
+**Current status**
+- WO-03 remains **In progress**.
+- CI #70 is failed at emulator APK installation; app launch and instrumentation were not reached. No emulator runtime pass is claimed.
+- No official APK/release was created or published.
+
+**Next actions**
+1. Inspect the next CI artifact's install-failure logcat and package-manager state before deciding on a remediation.
+2. If evidence shows a transient emulator/ADB issue, apply a bounded and observable recovery; if it shows a package-manager crash or system resource issue, fix the actual cause rather than retrying blindly.
+3. Re-run the full CI and require clean install, first launch, instrumentation and APK metadata gates to pass.
+4. Continue WO-03 implementation and acceptance only after the CI environment is stable; remaining functional work includes tabs, persistence, history/bookmarks, SAF file chooser, renderer recovery and browser media detection.
+
+**Handoff**
+- Read this entry together with Section 44.
+- Preserve the distinction between source/unit-test success and emulator runtime failure.
+- Continue on `main`; do not create branches, weaken tests, or publish an official APK.
