@@ -970,3 +970,25 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 **Handoff**
 - Read this entry with `docs/WORK_ORDERS.md`, `docs/architecture/CORE_CONTRACTS.md`, `DATA_MODEL.md` and `SECURITY_THREAT_MODEL.md`.
 - Next action: push the reviewed source+documentation commit to `main`, then run CI once against the complete WO-03 rework. Do not claim WO-03 complete from static review or partial CI.
+
+
+## 48. WO-03 — CI #73 dependency resolution failure and preflight correction (2027-01-02, Asia/Bangkok)
+
+**CI result**
+- Run #73: `53237681466`, URL: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53237681466.
+- Source/documentation head under test: `5217aed9b38df9914bbfb7536ea888be2e38a141`.
+- Gradle Wrapper checksum/verification passed. Build failed during `:app:debugRuntimeClasspath` resolution before Kotlin compilation or unit tests.
+- Exact diagnostic: `Could not find androidx.compose.ui:foundation:.`
+- No unit tests, manifest/runtime monetization scans, helper-script validation, emulator install/launch or instrumentation ran. The diagnostics artifact had no build/test report files because dependency resolution failed before compilation.
+
+**Root cause and correction**
+- The newly introduced Compose Foundation alias used the wrong Maven group. `androidx.compose.foundation:foundation` is the correct artifact coordinate; `androidx.compose.ui:foundation` does not exist.
+- Corrected the version-catalog coordinate while retaining Compose BOM version management. No Compose version was hardcoded or changed.
+- Added KSP `room.schemaLocation` configuration at `app/schemas` because the Room database exports its schema. Added that schema directory to the unconditional CI artifact upload so the generated schema can be inspected and committed as appropriate after the first successful KSP build.
+- Source/build/workflow correction commit: `232a23a3969049554bafcfc123ccf22cf1dd731c`.
+
+**Current status**
+- This is a dependency-coordinate failure, not a Kotlin source compile failure and not an emulator/runtime failure.
+- WO-03 remains **In progress**. The corrected source has not yet completed build, unit tests, Room KSP schema generation, helper-script validation, emulator install/launch or instrumentation.
+- Next action: run a fresh CI on the corrected commit. If dependency resolution passes, inspect KSP schema output and all compiler/test diagnostics before making any further change.
+- No tests were weakened; no blind retry, app identity, signing or release changes were made. No official APK/release was created or published.

@@ -137,3 +137,11 @@ CI validation is pending; the pinned dependency is not declared fully verified u
 - Room remains pinned to `androidx.room3:room3-runtime:3.0.3` and `androidx.room3:room3-compiler:3.0.3` via KSP.
 - Official references: https://developer.android.com/jetpack/androidx/releases/room3 and https://developer.android.com/jetpack/androidx/releases/sqlite.
 - The artifact/version is recorded for dependency traceability. Full transitive license, NOTICE, security advisory and SBOM review remains open under WO-09.
+
+
+## 12. Compose Foundation coordinate correction (2027-01-02)
+
+- CI #73 found the newly used Compose Foundation alias resolving as the nonexistent `androidx.compose.ui:foundation` coordinate.
+- Corrected it to `androidx.compose.foundation:foundation`, with its version supplied by the existing Compose BOM `2026.06.00`.
+- The coordinate correction is in source commit `232a23a3969049554bafcfc123ccf22cf1dd731c`. A successful dependency-resolution/build run is still required before treating it as verified.
+- Compose Foundation is an AndroidX artifact under Apache-2.0. Full transitive license/SBOM review remains WO-09.
