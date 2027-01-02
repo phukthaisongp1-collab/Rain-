@@ -44,4 +44,25 @@ class BrowserInputResolverTest {
     fun emptyInputIsRejected() {
         assertTrue(BrowserInputResolver.resolve("   ") is AppResult.Failure)
     }
+    @Test
+    fun unsupportedExplicitSchemeIsRejected() {
+        assertTrue(BrowserInputResolver.resolve("ftp://example.com/file") is AppResult.Failure)
+    }
+
+    @Test
+    fun credentialsInUrlAreRejected() {
+        assertTrue(BrowserInputResolver.resolve("https://user:pass@example.com") is AppResult.Failure)
+    }
+
+    @Test
+    fun invalidPortIsRejected() {
+        assertTrue(BrowserInputResolver.resolve("https://example.com:99999") is AppResult.Failure)
+    }
+
+    @Test
+    fun oversizedUrlIsRejected() {
+        val longUrl = "https://example.com/" + "a".repeat(8200)
+        assertTrue(BrowserInputResolver.resolve(longUrl) is AppResult.Failure)
+    }
 }
+

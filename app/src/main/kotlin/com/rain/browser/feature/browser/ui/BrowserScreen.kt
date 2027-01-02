@@ -42,6 +42,7 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
     var canGoForward by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var webView by remember { mutableStateOf<WebView?>(null) }
+    var isScreenActive by remember { mutableStateOf(true) }
 
     fun submitAddress() {
         when (val result = BrowserInputResolver.resolve(address)) {
@@ -54,15 +55,20 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    BackHandler(enabled = canGoBack) {
+    BackHandler(enabled = canGoBack && isScreenActive) {
         webView?.let(engine::goBack)
     }
 
+    DisposableEffect(Unit) {
+        isScreenActive = true
+        onDispose { isScreenActive = false }
+    }
+
     DisposableEffect(webView) {
+        val attachedView = webView
         onDispose {
-            webView?.stopLoading()
-            webView?.webChromeClient = null
-            webView?.destroy()
+            attachedView?.let(engine::destroy)
+            if (webView === attachedView) webView = null
         }
     }
 
@@ -80,9 +86,7 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
                 placeholder = { Text("Search with Google or enter URL") },
                 label = { Text("Address") }
             )
-            Button(onClick = ::submitAddress) {
-                Text("Go")
-            }
+            Button(onClick = ::submitAddress) { Text("Go") }
         }
 
         Row(
@@ -90,23 +94,23 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(
-                enabled = canGoBack,
-                onClick = { webView?.let(engine::goBack) }
-            ) { Text("Back") }
-            TextButton(
-                enabled = canGoForward,
-                onClick = { webView?.let(engine::goForward) }
-            ) { Text("Forward") }
+            TextButton(enabled = canGoBack, onClick = { webView?.let(engine::goBack) }) {
+                Text("Back")
+            }
+            TextButton(enabled = canGoForward, onClick = { webView?.let(engine::goForward) }) {
+                Text("Forward")
+            }
             TextButton(
                 enabled = currentUrl != null,
                 onClick = { webView?.let(engine::reload) }
             ) { Text("Reload") }
             TextButton(
                 onClick = {
-                    webView?.stopLoading()
+                    webView?.let(engine::showHome)
                     currentUrl = null
                     address = ""
+                    isLoading = false
+                    progress = 0
                     canGoBack = false
                     canGoForward = false
                     message = null
@@ -137,6 +141,7 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
                         webView = view
                         engine.attach(view, object : BrowserWebViewEngine.Listener {
                             override fun onPageStarted(url: String) {
+                                if (!isScreenActive) return
                                 currentUrl = url
                                 address = url
                                 isLoading = true
@@ -147,6 +152,7 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
                                 backAvailable: Boolean,
                                 forwardAvailable: Boolean
                             ) {
+                                if (!isScreenActive) return
                                 currentUrl = url
                                 address = url
                                 canGoBack = backAvailable
@@ -156,15 +162,18 @@ fun BrowserScreen(modifier: Modifier = Modifier) {
                             }
 
                             override fun onProgressChanged(newProgress: Int) {
+                                if (!isScreenActive) return
                                 progress = newProgress
                                 isLoading = newProgress < 100
                             }
 
                             override fun onNavigationBlocked(url: String) {
+                                if (!isScreenActive) return
                                 message = "Blocked unsupported URL scheme."
                             }
 
                             override fun onPageError(description: String) {
+                                if (!isScreenActive) return
                                 message = "Page failed to load: $description"
                                 isLoading = false
                             }

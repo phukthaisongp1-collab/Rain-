@@ -140,9 +140,69 @@ jobs:
             "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -F "package: name='com.rain.browser' versionCode='1' versionName='1.0.0'"
             "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -Fx "sdkVersion:'23'"
             "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -Fx "targetSdkVersion:'36'"
-            ./gradlew --no-daemon connectedDebugAndroidTest
+            mkdir -p build/ci-diagnostics
+            if ./gradlew --no-daemon --stacktrace --info connectedDebugAndroidTest; then
+              test_status=0
+            else
+              test_status=$?
+            fi
+
+            echo "=== Capturing emulator diagnostics before shutdown ==="
+            adb logcat -d -t 6000 > build/ci-diagnostics/emulator-logcat.txt || true
+            adb shell dumpsys activity activities > build/ci-diagnostics/activity-state.txt || true
+            adb shell dumpsys window windows > build/ci-diagnostics/window-state.txt || true
+
+            echo "=== Instrumentation result files ==="
+            for report_root in app/build/outputs/androidTest-results app/build/reports/androidTests; do
+              if [[ -d "$report_root" ]]; then
+                find "$report_root" -type f -print
+              fi
+            done
+
+            echo "=== Instrumentation test failures ==="
+            python3 - <<'PY'
+            import glob
+            import xml.etree.ElementTree as ET
+
+            files = glob.glob("app/build/outputs/androidTest-results/**/*.xml", recursive=True)
+            failures = 0
+            for path in sorted(files):
+                try:
+                    root = ET.parse(path).getroot()
+                except (ET.ParseError, OSError):
+                    continue
+                for case in root.iter("testcase"):
+                    for failure in list(case.findall("failure")) + list(case.findall("error")):
+                        failures += 1
+                        suite = root.attrib.get("name", "unknown-suite")
+                        print(f"FAILED: {suite}#{case.attrib.get('name', 'unknown-test')}")
+                        print(f"TYPE: {failure.attrib.get('type', 'unknown')}")
+                        print(f"MESSAGE: {failure.attrib.get('message', '')}")
+                        if failure.text:
+                            print(f"DETAILS: {failure.text[:12000]}")
+            if not files:
+                print("No instrumentation XML files were produced.")
+            elif failures == 0:
+                print(f"Parsed {len(files)} XML file(s); no failure/error elements found.")
+            else:
+                print(f"Total instrumentation failures/errors: {failures}")
+            PY
+
+            exit "$test_status"
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
+
+      - name: Upload Android instrumentation diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-instrumentation-diagnostics
+          if-no-files-found: warn
+          path: |
+            build/ci-diagnostics/**
+            app/build/reports/androidTests/connected/debug/**
+            app/build/outputs/androidTest-results/connected/debug/**
+            app/build/test-results/**
 
       - name: Commit verified Gradle Wrapper to main
         if: success() && steps.generate-wrapper.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'

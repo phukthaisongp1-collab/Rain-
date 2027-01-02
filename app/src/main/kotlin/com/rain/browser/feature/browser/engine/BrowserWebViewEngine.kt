@@ -2,7 +2,6 @@ package com.rain.browser.feature.browser.engine
 
 import android.os.Build
 import android.webkit.CookieManager
-import android.webkit.SafeBrowsingResponse
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -11,7 +10,7 @@ import java.net.URI
 import java.util.Locale
 
 /**
- * Owns WebView configuration and the browser-safe navigation boundary.
+ * Owns WebView configuration, lifecycle cleanup and the browser-safe navigation boundary.
  * WebView cookies remain inside the platform WebView cookie store.
  */
 class BrowserWebViewEngine {
@@ -40,11 +39,11 @@ class BrowserWebViewEngine {
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false)
 
         webView.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(
-                view: WebView,
-                request: WebResourceRequest
-            ): Boolean = !isAllowedWebUrl(request.url.toString()).also { allowed ->
-                if (!allowed) listener.onNavigationBlocked(request.url.toString())
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val url = request.url.toString()
+                val allowed = isAllowedWebUrl(url)
+                if (!allowed) listener.onNavigationBlocked(url)
+                return !allowed
             }
 
             @Suppress("DEPRECATION")
@@ -55,11 +54,13 @@ class BrowserWebViewEngine {
             }
 
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
-                listener.onPageStarted(url)
+                if (isAllowedWebUrl(url)) listener.onPageStarted(url)
             }
 
             override fun onPageFinished(view: WebView, url: String) {
-                listener.onPageFinished(url, view.canGoBack(), view.canGoForward())
+                if (isAllowedWebUrl(url)) {
+                    listener.onPageFinished(url, view.canGoBack(), view.canGoForward())
+                }
             }
 
             override fun onReceivedError(
@@ -67,7 +68,7 @@ class BrowserWebViewEngine {
                 request: WebResourceRequest,
                 error: android.webkit.WebResourceError
             ) {
-                if (request.isForMainFrame) {
+                if (request.isForMainFrame && isAllowedWebUrl(request.url.toString())) {
                     listener.onPageError(error.description?.toString().orEmpty())
                 }
             }
@@ -88,9 +89,21 @@ class BrowserWebViewEngine {
     }
 
     fun loadUrl(webView: WebView, url: String) {
-        if (isAllowedWebUrl(url)) {
-            webView.loadUrl(url)
-        }
+        if (isAllowedWebUrl(url)) webView.loadUrl(url)
+    }
+
+    fun showHome(webView: WebView) {
+        webView.stopLoading()
+        webView.clearHistory()
+        webView.loadUrl("about:blank")
+    }
+
+    fun destroy(webView: WebView) {
+        webView.stopLoading()
+        webView.webChromeClient = null
+        webView.webViewClient = WebViewClient()
+        webView.removeAllViews()
+        webView.destroy()
     }
 
     fun goBack(webView: WebView): Boolean {

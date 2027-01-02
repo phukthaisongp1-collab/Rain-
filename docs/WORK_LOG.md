@@ -812,3 +812,41 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - CI run #68 verified Gradle Wrapper checksum and setup but failed at Kotlin compilation. No tests or runtime checks are claimed as passed.
 - Next action: inspect the full compiler output for the exact fix, then run a fresh CI against fix commit `2eb09b1d617019331bbb8100af8be75b044bd5d5`. If it fails again, collect all compiler diagnostics and perform a complete preflight pass before the next run.
 - WO-03 remains In progress. No official APK/release was created or published.
+
+
+## 44. WO-03 — preflight hardening after instrumentation failure (2027-01-02, Asia/Bangkok)
+
+**Starting evidence**
+- Rechecked main at fd3deeee382a0bd4bef627e3347ffa1acf3fb311.
+- CI run 53221850374 (run #69) passed Kotlin production/test compilation, app/core unit checks, merged-manifest and runtime dependency exclusion scans, clean API 36 install/launch and APK metadata assertions. connectedDebugAndroidTest failed, but the workflow did not preserve test XML/HTML or emulator logcat; the exact failing assertion is therefore not established.
+- Re-read BrowserScreen, BrowserWebViewEngine, URL resolver/tests, navigation graph/test and R4 security/data-model requirements before editing. No failing test was guessed or weakened.
+
+**Preflight findings and corrections**
+- The CI emulator script previously exited immediately on a failing Gradle instrumentation command, before collecting emulator diagnostics. It now captures the test exit code, records logcat/activity/window state while the emulator is still running, prints parsed XML failure details when available, then returns the original non-zero test status.
+- Added an if: always() artifact upload step for CI diagnostics, connected Android test XML/HTML reports and unit-test result files. This preserves evidence even when instrumentation fails.
+- Browser Home previously only stopped the current load and hid the page behind the Home surface; it did not navigate the WebView away from the prior document or clear its in-memory back stack. Added an explicit safe internal about:blank Home transition and reset the visible navigation/progress state.
+- WebView disposal now stops loading, clears the WebChromeClient, replaces the WebViewClient with a no-op client, removes child views and destroys the instance. This prevents late WebView callbacks from continuing into a disposed BrowserScreen.
+- Browser callbacks are ignored after the BrowserScreen leaves composition. Internal about:blank callbacks are not exposed as user navigations.
+- Added URL resolver tests for unsupported explicit schemes, credential-bearing URLs, invalid ports and overlength URLs. Existing Google-default search and ordinary HTTP/HTTPS behavior remain unchanged.
+- No test assertion was removed or relaxed; no new dependency, permission, application identity, signing, release or architecture change was made.
+
+**Static preflight checks**
+- Confirmed the emulator script retains the original Gradle exit code and still fails the job when instrumentation fails.
+- Confirmed artifact upload uses if: always() and does not mask the test result.
+- Confirmed Logcat and dumpsys capture occur inside the emulator action before emulator teardown.
+- Confirmed WebView continues to reject non-HTTP(S), user-info and invalid ports; file/content access remains disabled, third-party cookies remain disabled, popups remain blocked and no JavaScript bridge or cookie export is introduced.
+- Confirmed Google remains the default search provider.
+- Confirmed WO-03 remains In Progress; tabs, persistence, history/bookmarks, SAF file chooser, renderer recovery, media detection and full end-to-end acceptance remain unimplemented.
+
+**Changed files**
+- .github/workflows/android-ci.yml
+- app/src/main/kotlin/com/rain/browser/feature/browser/ui/BrowserScreen.kt
+- app/src/main/kotlin/com/rain/browser/feature/browser/engine/BrowserWebViewEngine.kt
+- app/src/test/kotlin/com/rain/browser/feature/browser/domain/BrowserInputResolverTest.kt
+- docs/WORK_ORDERS.md
+- docs/WORK_LOG.md
+
+**Validation status**
+- These are source-level/preflight corrections only. They have not yet been compiled or run on the emulator at the time of this entry.
+- The next CI run must provide the exact instrumentation failure details if a test still fails. Do not mark WO-03 Complete based on compilation or a partial runtime gate.
+- No official APK/release was created or published.
