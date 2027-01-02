@@ -14,8 +14,10 @@ import kotlinx.coroutines.flow.StateFlow
 interface BrowserGateway {
     val tabs: StateFlow<List<BrowserTab>>
 
+    suspend fun createTab(): AppResult<BrowserTabId>
     suspend fun open(url: SafeUrl, selectNewTab: Boolean): AppResult<BrowserTabId>
     suspend fun navigate(tabId: BrowserTabId, url: SafeUrl): AppResult<Unit>
+    suspend fun goHome(tabId: BrowserTabId): AppResult<Unit>
     suspend fun goBack(tabId: BrowserTabId): AppResult<Unit>
     suspend fun goForward(tabId: BrowserTabId): AppResult<Unit>
     suspend fun reload(tabId: BrowserTabId): AppResult<Unit>
@@ -26,7 +28,9 @@ interface BrowserGateway {
     fun observeHistory(): Flow<List<BrowserVisit>>
     fun observeBookmarks(): Flow<List<Bookmark>>
     suspend fun addBookmark(bookmark: Bookmark): AppResult<Unit>
+    suspend fun updateBookmark(bookmark: Bookmark): AppResult<Unit>
     suspend fun removeBookmark(bookmarkId: String): AppResult<Unit>
+    suspend fun removeHistory(visitId: String): AppResult<Unit>
     suspend fun clearHistory(): AppResult<Unit>
 }
 

@@ -25,5 +25,8 @@ class RainNavigationTest {
 
         composeRule.onNodeWithTag("destination-library").performClick()
         composeRule.onNodeWithText("RAIN Library workspace").assertExists()
+
+        composeRule.onNodeWithTag("destination-settings").performClick()
+        composeRule.onNodeWithText("Default search provider").assertExists()
     }
 }

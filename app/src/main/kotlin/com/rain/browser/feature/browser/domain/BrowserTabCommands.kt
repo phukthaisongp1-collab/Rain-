@@ -7,17 +7,13 @@ import com.rain.core.model.SafeUrl
 import com.rain.core.result.AppResult
 import kotlinx.coroutines.flow.StateFlow
 
-/**
- * Application-facing browser tab commands backed by the Core contract.
- *
- * This class deliberately contains no WebView or persistence implementation.
- * Those responsibilities belong to the browser feature's data/engine layer.
- */
 class BrowserTabCommands(
     private val browserGateway: BrowserGateway
 ) {
     val tabs: StateFlow<List<BrowserTab>>
         get() = browserGateway.tabs
+
+    suspend fun createTab(): AppResult<BrowserTabId> = browserGateway.createTab()
 
     suspend fun open(
         url: SafeUrl,
@@ -28,4 +24,6 @@ class BrowserTabCommands(
         tabId: BrowserTabId,
         url: SafeUrl
     ): AppResult<Unit> = browserGateway.navigate(tabId, url)
+
+    suspend fun goHome(tabId: BrowserTabId): AppResult<Unit> = browserGateway.goHome(tabId)
 }

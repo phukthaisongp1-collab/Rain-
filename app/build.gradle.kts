@@ -50,8 +50,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
     implementation(libs.androidx.room.runtime)
-    ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.sqlite.framework)
+    ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.work.runtime)
 
     implementation(libs.androidx.media3.exoplayer)
@@ -63,7 +64,6 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    // Keep Hilt's metadata reader aligned with the Kotlin compiler metadata version.
     ksp(libs.kotlin.metadata.jvm)
     implementation(libs.kotlinx.coroutines.android)
 
