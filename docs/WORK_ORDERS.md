@@ -248,3 +248,10 @@ Each work order must report:
 - The prior duplicate-controller fixture was removed, but that correction did not resolve the crash. Review found the test's recovery phase manually destroys a WebView still owned by Compose and attaches a replacement through `Activity.addContentView()`, bypassing BrowserScreen's production `rendererRevision` recomposition lifecycle. This is a test-lifecycle mismatch and plausible trigger, not confirmed native root cause.
 - Next: make recovery assertions follow the production Compose replacement lifecycle with deterministic synchronization; do not weaken/remove recovery assertions. Inspect fresh tombstone/provider metadata if the crash persists.
 - WO-03 remains **In progress**. No full acceptance or official release is claimed.
+
+
+**Follow-up — Compose-owned recovery test**
+- Source commit: `8a11b6f80425c305327ec810490e352ad89c3c26`.
+- Removed manual `Activity.addContentView()` replacement attachment from the navigation test. The test now requests recovery, switches to a temporary tab to allow Compose to dispose the previous AndroidView, returns to the original tab so BrowserScreen recreates the WebView through its normal factory, and verifies the restored page path using JavaScript evaluation.
+- Redirect/back/forward/reload and recovery assertions remain intact. This validates Compose ownership and recreation, not an actual OS renderer-process death event.
+- A new CI run is queued by the source commit; review its exact connected-test XML and logcat before deciding whether the native SIGTRAP is resolved. WO-03 remains **In progress**.
