@@ -400,6 +400,9 @@ fun BrowserScreen(
                             context = context,
                             initialUrl = selectedTab.url?.value
                         )
+                    },
+                    onRelease = { webView ->
+                        controller.onViewReleased(webView)
                     }
                 )
             }
