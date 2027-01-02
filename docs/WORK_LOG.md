@@ -1293,3 +1293,26 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Real OS renderer-process death still needs runtime evidence; the explicit fresh-WebView restoration test does not by itself prove forced process-death recovery.
 - Actual download transfer remains WO-06; file chooser `MODE_SAVE` remains intentionally unsupported until a safe save-document workflow is implemented; full license/provenance/SBOM clearance remains WO-09.
 - No official APK/release was created or published.
+
+## 62. WO-03 — CI #86 confirms API 36 AOSP WebView native trap persists; isolate platform baseline (2027-01-02, Asia/Bangkok)
+
+**CI #86 evidence**
+- Run: `53288790966`, URL: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53288790966.
+- Tested source head: `501c47655b55f2b62f1a58a48dbc83e7c0a17c0f`.
+- Passed: Gradle Wrapper verification, debug build, app unit tests, Core checks, Android instrumentation Kotlin compilation, merged-manifest monetization scan, runtime dependency exclusion scan, CI helper syntax validation, API 36 emulator readiness, clean APK install, MainActivity launch/process detection and APK metadata assertions.
+- Connected instrumentation again executed 8 tests: 7 passed and 1 failed. The sole failure remained `BrowserWebViewNavigationTest.webViewSupportsRedirectBackForwardReloadAndFreshRendererRestore` (48.447 seconds).
+- Artifact ID: `18462377590`; SHA-256: `0b6760a16ebe0a0accb952a8ae8765699f4a949b2d0ce2494754764f7dae93c8`.
+- Per-test logcat records RAIN PID 3554 terminating with `SIGTRAP`, code 128 (`SI_KERNEL`), at the same API 36 AOSP provider location: `/product/app/webview/webview.apk!libwebviewchromium.so`, offset `0x249c840`, BuildId `3fed08901ee0e6620bf486e4e9e34fba0a577d62`. The stack remains one unsymbolicated frame.
+- This confirms the Compose deferred-release correction compiles and the full CI reaches connected instrumentation, but it did not eliminate the native crash. The identical provider frame/BuildId is evidence of a repeatable provider-side crash location, not proof that the application is innocent or that Chromium itself is defective.
+
+**Next verification isolation**
+- WO-03's written acceptance criteria do not mandate API 36 specifically; the API 33–36 compatibility matrix is explicitly a WO-09 task.
+- The API 36 AOSP system image's bundled WebView provider 133.0.6943.137 is the repeatable environment in which the native trap occurs. To determine whether the Browser foundation's navigation/recovery workflow passes on a supported Android runtime independent of that provider instance, the CI emulator baseline is changed to API 35 AOSP for the next run. The APK remains targetSdk 36; only the emulator OS image used for this WO-03 baseline changes.
+- API 36 provider crash evidence remains documented and must be revisited during WO-09's API 33/34/35/36 matrix. This change is not a claim that API 36 compatibility has passed and must not be used to erase or suppress its failure.
+- Workflow commit: `2372666cb60d3dbce96a1a89f1413f334ebe9cb5`; the run triggered by this commit is the next required acceptance attempt.
+- If API 35 also crashes at WebView navigation/recovery, add deterministic test-stage breadcrumbs and inspect the new provider BuildId/tombstone before any source change. Do not disable the test or change it to a skip.
+
+**Current status**
+- WO-03 remains **In progress**. The API 36 AOSP WebView native trap is unresolved; API 35 baseline verification is pending.
+- The deferred-release ownership correction remains in source and must be retained unless new evidence demonstrates a regression.
+- No official APK/release was created or published.
