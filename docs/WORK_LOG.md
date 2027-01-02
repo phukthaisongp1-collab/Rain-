@@ -1204,3 +1204,25 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - The navigation test now exercises the app composition path: create tab, register the listener on the main thread, navigate through BrowserGateway, then assert redirect/back/forward/reload and explicit fresh-WebView restoration. Cleanup removes the listener and destroys only the test tab, leaving the app-scoped controller lifecycle to BrowserScreen.
 - CI #82 was automatically queued for source head `6abd9127f37a8bd47bd20dcd74d2ca43ffd1b3fb`: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53252776082. No compile, emulator or connected-test result is claimed until that run completes.
 - WO-03 remains **In progress**. The fixture correction is not accepted until CI confirms it; if SIGTRAP persists, inspect the new test logcat and native tombstone. No official APK/release was created or published.
+
+
+## 58. WO-03 — CI #82 confirms WebView native crash persists (2027-01-02, Asia/Bangkok)
+
+**CI #82 evidence**
+- Run: `53252776082`, URL: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53252776082.
+- Tested source: `6abd9127f37a8bd47bd20dcd74d2ca43ffd1b3fb`.
+- Passed: committed Gradle Wrapper verification, debug build, app unit tests, Core checks, Android instrumentation test compilation, merged-manifest monetization scan, runtime dependency exclusion scan and CI helper-script syntax validation.
+- API 36 emulator readiness, clean install, app launch and process detection passed. The connected instrumentation stage then failed.
+- Artifact: `android-instrumentation-diagnostics`, artifact ID `18448396310`, SHA-256 `67ccb643ca71b2470fdd9ec2845cb65b1b9e5ce025bf6f1902fe3b90483199c6`.
+- Connected test XML: 8 tests, 1 failure, 0 errors. Seven passed: database persistence, four file-chooser/URI cases, tab lifecycle and search-provider persistence. The sole failure was `BrowserWebViewNavigationTest.webViewSupportsRedirectBackForwardReloadAndFreshRendererRestore` (91.483 seconds).
+- Per-test logcat: RAIN process PID 3740 terminated with `SIGTRAP`, code 128 (`SI_KERNEL`); tombstone reports one unsymbolicated frame at `/product/app/webview/webview.apk!libwebviewchromium.so`, offset `0x7b3c000`, BuildId `3fed08901ee0e6620bf486e4e9e34fba0a577d62`. No Java FATAL EXCEPTION or actionable symbolized native stack is present.
+
+**Assessment**
+- The duplicate-controller fixture was removed in commit `6abd9127...`, but CI #82 demonstrates that this change alone did not resolve the crash.
+- Source review identifies a remaining non-production recovery path in the test: it calls `controller.recover()` while the original WebView is still owned by Compose's `AndroidView`, then manually creates and attaches a replacement with `Activity.addContentView()`. This bypasses the production `rendererRevision` recomposition path and leaves Compose holding the destroyed view until disposal. This is a concrete test-lifecycle mismatch and a plausible trigger, not a proven native-crash cause.
+- Do not attribute the crash conclusively to Chromium, the emulator, or application code from the one-frame tombstone. Do not disable or weaken the navigation/recovery assertions.
+
+**Next action / status**
+- Rework the recovery test to exercise the same UI-owned replacement lifecycle as production: request recovery, signal the BrowserScreen listener/state transition, wait for Compose to dispose the old AndroidView and create the replacement, and assert the restored page on that replacement. Avoid manual `addContentView()` and avoid overlapping WebView ownership.
+- Before another CI run, inspect the full test/controller/BrowserScreen lifecycle and add deterministic test synchronization around renderer replacement; then run the focused connected test and full suite. If SIGTRAP remains, capture and compare the new tombstone and provider metadata; no root cause should be declared without stronger evidence.
+- WO-03 remains **In progress**. CI #82 is failed; no full acceptance, official APK or release is claimed.
