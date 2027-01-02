@@ -1146,3 +1146,9 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Inspect #78 logs and artifacts. Do not close WO-03 until the AOSP emulator passes the sustained readiness gate, clean install/launch/process and APK metadata checks, and the connected instrumentation suite.
 - Renderer process death is not force-simulated; actual download transfer remains WO-06; file chooser `MODE_SAVE` remains intentionally unsupported; dependency license/provenance/SBOM clearance remains WO-09.
 - No official APK/release was created or published.
+
+
+## 54. WO-03 — readiness gate diagnostic wording correction (2027-01-02, Asia/Bangkok)
+
+- Corrected the success log message in `ci/run_android_emulator.sh` to state the implemented threshold accurately: 19 consecutive successful service probes over at least 90 seconds. The threshold and readiness behavior are unchanged from commit `ed10fb9a306d13bc239b350082c6cde3c2d2cf1f`.
+- This documentation/source wording-only correction was committed with `[skip ci]` so it does not cancel the in-progress CI #78 run. CI #78 tests the same readiness behavior; no test result is implied by this message correction.
