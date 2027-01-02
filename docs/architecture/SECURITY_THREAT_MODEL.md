@@ -1,6 +1,6 @@
 # RAIN Security and Privacy Threat Model
 
-**Status:** R4 specification  
+**Status:** R4 security baseline with WO-03 implementation controls (2027-01-02)  
 **Scope:** Android client only; no RAIN backend/server  
 **Default posture:** Minimize data collection, avoid credential sharing across features, use platform storage and permissions.
 
@@ -53,3 +53,14 @@
 - Explicit downloads and playlists are not removed by cache cleanup.
 - Notification content must not expose signed URLs, credentials or private browsing details.
 - No sensitive data is placed in crash reports by default.
+
+
+## 5. WO-03 Browser implementation controls
+
+- Android System WebView is isolated behind the Browser feature controller. Only HTTP/HTTPS navigation is accepted; unsafe schemes and credential-bearing/malformed URLs are rejected. External `ACTION_VIEW` intents are parsed into validated HTTP/HTTPS URLs before navigation.
+- JavaScript and DOM storage are enabled for normal website compatibility, but no privileged JavaScript bridge is registered. File access and content access remain disabled, mixed content is blocked, third-party cookies are disabled, popup windows are blocked, Safe Browsing is enabled where supported, and SSL errors are cancelled.
+- WebView cookies remain inside the WebView cookie store. Browser resource/media signals contain only a URL, MIME hint, resource kind and observation time. No Cookie, Authorization, Token or Referer header is exported to Core contracts or the future download/extractor pipeline.
+- Browser tab snapshots, history and bookmarks pass through a persistence sanitizer before Room writes. Known secret-bearing query names and fragments are removed. The live URL may remain in the active WebView and transient in-memory media candidates, but it is not intentionally written to Room or logs.
+- Browser tabs persist only the sanitized current URL/title and tab metadata. WebView objects and internal history stacks are never serialized; Back/Forward state is reset when the Browser screen is restored.
+- File uploads use user-initiated Storage Access Framework `ACTION_OPEN_DOCUMENT` for `MODE_OPEN` and `MODE_OPEN_MULTIPLE` only. The returned URI must use `content://` and pass a read-descriptor check immediately before being returned to WebView. Cancellation, unavailable/revoked grants and missing picker activities return a null selection safely. No broad storage permission or persistable URI grant is requested. `MODE_SAVE` is explicitly rejected until a separate safe save workflow is implemented.
+- Browser-originated download transfer is not implemented by WO-03; the unified transfer pipeline belongs to WO-06. Detection must not export request headers or persist live signed URLs.

@@ -1,9 +1,9 @@
 # RAIN Architecture and Technical Specification
 
 **Document status:** R4 — Architecture baseline  
-**Revision date:** 2027-01-01 (Asia/Bangkok)  
+**Revision date:** 2027-01-02 (Asia/Bangkok)  
 **Source of truth:** DEVELOPMENT_PLAN.md, R1/R2 research reports and completed R3 Capability Parity Matrix  
-**Implementation status:** Not implemented; this document defines architecture and acceptance contracts only.
+**Implementation status:** R5 is in progress. WO-01 and WO-02 are complete; WO-03 Browser foundation has been reworked but is awaiting full CI/runtime acceptance. WO-04 through WO-09 have not started.
 
 ## 1. Architecture objectives
 
@@ -371,3 +371,13 @@ The background-execution choices above follow the Android platform guidance:
 - [Media3 ExoPlayer setup](https://developer.android.com/media/media3/exoplayer/hello-world): lifecycle expectations for creating, preparing and releasing the player.
 
 These are design references, not substitutes for API-level instrumentation tests against the target SDK and supported Android versions.
+
+
+## 13. WO-03 Browser implementation checkpoint (2027-01-02)
+
+- The Browser feature uses an Android System WebView controller behind the Core `BrowserGateway` contract. The controller, media detector and search settings repository are shared singleton services assembled by the `:app` composition root; Core remains Android-free.
+- Room owns tab snapshots, history and bookmarks. WebView owns cookies and its internal history stack. Persisted URLs are sanitized to remove known token/signature query parameters and secret fragments; raw active URLs/media candidates remain transient in memory.
+- Google is the default search provider. DuckDuckGo is configurable from the Settings destination and the choice is persisted in DataStore. The Browser home/address UI remains RAIN-branded without Google logo/branding.
+- The secure file picker uses SAF for open/upload modes only, validates returned content URIs, handles cancellation/revocation and rejects save mode. Browser-originated download transfer is delegated to WO-06.
+- Renderer-process recovery is handled in the WebView controller with a bounded fresh-WebView restoration attempt. A fresh-view restore path is instrumented; forcibly killing the platform renderer process remains a runtime verification item.
+- WO-03 remains In progress until the full clean API 36 CI path and connected instrumentation tests pass. Static source review is not runtime acceptance evidence.

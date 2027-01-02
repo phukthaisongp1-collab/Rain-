@@ -1,7 +1,7 @@
 # RAIN — Engineering Work Log & AI Handoff
 
 > This file is the durable project continuity record. Update it in the same work session as the code, tests, configuration, or project-plan changes it describes.
-> Last verified against repository: 2027-01-01 (Asia/Bangkok).
+> Last verified against repository: 2027-01-02 (Asia/Bangkok).
 
 ## 1. Purpose
 
@@ -54,7 +54,7 @@ Important continuity note: these archives are Library assets, not yet confirmed 
 | R2 | Analyze GreenTuber-Research archive and trace its source/runtime behavior | Complete (static-source analysis; runtime not tested) |
 | R3 | Compare prototypes; produce integration mapping, capability-parity matrix, dependency conflicts, and risks | Complete (static-source comparison; runtime and license clearance not tested) |
 | R4 | Define RAIN architecture, interfaces, implementation specifications, and acceptance criteria | Complete (architecture/specification baseline; no implementation/build performed) |
-| R5 | Implement and verify the unified application | In progress (WO-01 complete; WO-02 next) |
+| R5 | Implement and verify the unified application | In progress (WO-01 and WO-02 complete; WO-03 reworked, final verification pending) |
 
 The detailed roadmap and phase gates are in DEVELOPMENT_PLAN.md. R3 evidence is in the parity matrix; R4 architecture, contracts, data model, security model, dependency register, exit checklist and R5 work orders are linked from the latest appended work-log entry.
 ## 7. Mandatory Work-Recording Protocol
@@ -917,3 +917,55 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Run a fresh CI on the corrected workflow. If installation fails again, inspect the newly captured logcat/package-manager artifact before any further changes.
 - Do not weaken acceptance checks or mark emulator/runtime acceptance complete.
 - No official APK/release was created or published.
+
+
+## 47. WO-03 — full Browser foundation rework and preflight review (2027-01-02, Asia/Bangkok)
+
+**Owner direction and starting point**
+- Owner requested a complete rework of WO-03, with careful verification of consistency and correctness before starting another CI run.
+- Work remained on `main`; starting repository HEAD was `43da23543e9d6c7b63c504c5cc49f67e06de7ea2`.
+- Source rework commit: `5147331c572058faa4090f2a868f951b472361fb`.
+- No branch was created. No release/signing configuration was changed.
+
+**Prior CI evidence**
+- CI #72: run `53230757437`, workflow commit `b22ecf42d06d723088ab7b1279d2885e4e3d451a`.
+- Wrapper verification, debug build, app/core unit tests, manifest and runtime monetization scans passed.
+- Android API 36 emulator booted; clean APK installation succeeded; MainActivity launched and the app process was detected; APK identity/version/SDK metadata assertions passed.
+- The run failed before `:app:connectedDebugAndroidTest` started. The exact shell error was `Syntax error: end of file unexpected (expecting "fi")`, caused by the emulator action splitting a multi-line shell conditional into separate shell invocations. Therefore CI #72 is not instrumentation evidence and does not verify the new WO-03 source rework.
+
+**WO-03 source rework**
+- Replaced the earlier single-WebView screen/engine path with a Browser-owned `BrowserWebViewController` adapter and a Room-backed `RoomBrowserGateway`. Removed the superseded `BrowserWebViewEngine.kt` implementation to avoid two competing WebView paths.
+- Added/extended pure Core browser contracts for tab creation, Home, bookmark update and individual history removal. Core contracts remain Android-free and do not expose WebView instances, cookies, request headers or provider implementation classes.
+- Added Room schema/DAO coverage for browser tabs, navigation snapshots, history and bookmarks. Tab selection updates recency; closing the active tab selects the most recently used remaining tab; restore resets WebView-only Back/Forward flags because WebView internal history is not serialized.
+- Added URL persistence sanitization for tab snapshots, history and bookmarks. Known token/signature query names and secret-bearing fragments are removed before Room writes. The active WebView and in-memory media candidates may retain the live URL while the page is active; no raw signed URL is intentionally logged or persisted.
+- Added browser history removal/clear and bookmark create/read/update/remove flows. Added tests for tab selection/close/restore, history removal/clear, bookmark update/removal and signed-URL redaction before Room persistence.
+- Added a persistent DataStore search-provider setting. Google is the default; DuckDuckGo is selectable from the Settings destination. The Browser home/address UI does not display Google branding.
+- Added external `ACTION_VIEW` validation and Browser navigation routing. Only valid HTTP/HTTPS URLs are accepted; unsupported schemes return a typed error.
+- Hardened the System WebView configuration: JavaScript/DOM storage for ordinary browsing; file/content access disabled; mixed content blocked; third-party cookies disabled; popup windows blocked; Safe Browsing enabled where supported; SSL errors cancelled; no privileged JavaScript bridge; non-HTTP(S) navigation rejected.
+- Added renderer-process recovery in the controller: one fresh-WebView restoration attempt is made from the in-memory last-known URL; successful page completion resets the retry allowance. A fresh-WebView restore path is covered by instrumentation. The test suite does not forcibly kill the Android WebView renderer process, so a real OS renderer-death event still requires emulator/runtime observation.
+- Implemented a user-initiated SAF file picker for `MODE_OPEN` and `MODE_OPEN_MULTIPLE`. Returned URIs must be `content://` and readable at callback time; cancellation, unavailable/revoked URIs and missing picker activities return a null selection safely. `MODE_SAVE` is deliberately rejected rather than incorrectly treating a save request as an upload picker. No persistable URI grant or broad storage permission is requested.
+- Refined media detection to retain audio/video/HLS/DASH candidates only, reject ordinary document downloads such as PDF, clear stale candidates on navigation/Home/screen disposal and keep candidate URLs in memory. Browser resource contracts contain URL/MIME/type/time only; Cookie, Authorization, Token and Referer headers are not exported. Actual file-transfer orchestration remains WO-06.
+- Added unit/instrumentation coverage for URL resolution, hostile external intents, URL redaction, media classification, Room persistence/recreation, tab/history/bookmark lifecycle, SAF intent/URI validation, search-provider persistence, WebView security settings and local-server navigation/redirect/back/forward/reload/fresh-view restore.
+
+**CI command-boundary correction**
+- Added `ci/run_android_emulator.sh` and retained `ci/run_android_instrumentation.sh`. The emulator action now invokes the emulator helper as one physical command; all multi-line Bash control flow executes inside that Bash process, not as separate emulator-runner shell lines.
+- The emulator helper captures ADB devices, logcat, package-manager, activity, window, service and system-property diagnostics on any failure. It then verifies clean install, first launch, process liveness and APK metadata before invoking instrumentation.
+- The instrumentation helper preserves the original Gradle exit code, captures emulator diagnostics before teardown and prints parsed XML failure details. Workflow preflight runs `bash -n` on both helper scripts; artifact upload remains unconditional.
+- Added `ci/**` to both push and pull-request path filters so helper changes trigger CI.
+- No blind retries or weakened assertions were introduced.
+
+**Architecture/dependency alignment checked**
+- Verified the Browser implementation remains inside `:app`, while shared models and contracts remain in `:core`; DI provides shared singleton instances of the WebView controller, media detector, search settings repository and Room gateway.
+- Verified the Room 3.0.3/KSP direction and Android SQLite driver setup against official AndroidX documentation. Added `androidx.sqlite:sqlite-framework:2.7.1` to the version catalog and dependency register. Full transitive license/provenance/SBOM clearance remains WO-09.
+- Updated the Core contract, data model, security model, architecture status, dependency register, development plan and work-order tracking to reflect the implementation.
+
+**Verification status — do not overstate**
+- Static source/contract/DI/manifest/workflow review completed before requesting another CI run.
+- The source rework commit `5147331c572058faa4090f2a868f951b472361fb` has **not yet been compiled or tested by CI** at the time of this entry. No PASS is claimed for its unit tests, Room code generation, instrumentation or runtime behavior.
+- WO-03 remains **In progress** until a fresh CI run on this exact source tree passes build, unit tests, dependency/manifest scans, clean API 36 install/launch, all connected instrumentation tests and APK metadata checks. Review XML/logcat artifacts on any failure before changing code.
+- Remaining explicit boundaries: actual renderer-process death is not force-simulated; full user-facing download transfer belongs to WO-06; file picker save mode is intentionally unsupported; full dependency license/provenance audit remains WO-09.
+- No official APK or release was created or published.
+
+**Handoff**
+- Read this entry with `docs/WORK_ORDERS.md`, `docs/architecture/CORE_CONTRACTS.md`, `DATA_MODEL.md` and `SECURITY_THREAT_MODEL.md`.
+- Next action: push the reviewed source+documentation commit to `main`, then run CI once against the complete WO-03 rework. Do not claim WO-03 complete from static review or partial CI.

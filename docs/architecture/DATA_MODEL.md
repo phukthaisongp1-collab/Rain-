@@ -1,6 +1,6 @@
 # RAIN Persistence and Data Model Specification
 
-**Status:** R4 specification  
+**Status:** R4 specification with WO-03 implementation notes (2027-01-02)  
 **Database:** Room, schema version 1 for the new RAIN data model  
 **Preferences:** DataStore  
 **Migration status:** New RAIN installation; no prior RAIN database exists. Create schema version 1 on first launch; no legacy migration is required.
@@ -17,9 +17,9 @@
 
 | Entity/table | Primary key | Required fields and indexes | Data rules |
 |---|---|---|---|
-| browser_tabs | tab_id | url, title, position, selected, last_accessed_at | Store navigation snapshot only; do not serialize WebView internal objects |
-| browser_history | visit_id | url, title, visited_at; index on visited_at and normalized_url | Clearable; user setting controls retention |
-| bookmarks | bookmark_id | url, title, folder_id, created_at; unique normalized_url+folder_id | User-owned; delete only on request |
+| browser_tabs | tab_id | url, title, position, selected, can_go_back, can_go_forward, last_accessed_at | Persist a sanitized HTTP/HTTPS navigation snapshot only; reset WebView-only Back/Forward flags on restore; never serialize WebView internal objects |
+| browser_history | visit_id | url, title, visited_at; index on visited_at and normalized_url | Persist sanitized URL only; clearable; user setting controls retention |
+| bookmarks | bookmark_id | url, title, folder_id, created_at; unique normalized_url+folder_id | Persist sanitized URL only; user-owned; create/read/update/remove; delete only on request |
 | media_items | media_id | provider_id, source_url, title, creator, duration_ms, thumbnail_url, cached_at | Metadata cache; clearable; do not store source auth headers |
 | search_history | search_id | provider_id, query, searched_at | Clearable and optionally disabled |
 | playback_history | media_id | position_ms, duration_ms, updated_at, completed | Resume state; user-clearable |
@@ -31,6 +31,15 @@
 | feed_refresh_state | subscription_id | last_attempt_at, last_success_at, next_refresh_at, last_error_code | No background polling without opt-in |
 | download_tasks | task_id | origin, display_name, status, bytes_downloaded, expected_bytes, destination_uri, temp_file_ref, created_at, updated_at, error_code | No raw Cookie/Auth/Token/Referer or plaintext credential fields |
 | cache_entries | cache_key | file_path, size_bytes, last_access_at, expires_at | Temporary cache only; default 24-hour expiry |
+
+## 2.1 Browser URL and tab persistence rules
+
+- Before writing tab snapshots, history entries or bookmarks to Room, pass HTTP/HTTPS URLs through the Browser URL sanitizer.
+- Remove known token, authorization, signature, credential, session, expiry and provider-signature query parameters, plus secret-bearing fragments. Fail closed if sanitization cannot produce a valid SafeUrl.
+- The active WebView may retain the live URL in memory while navigating. Browser media candidates may also retain a live source URL in memory; they are not persisted as media history or task metadata by this Browser layer.
+- Never log raw browser URLs, signed query strings, Cookie, Authorization or Referer values.
+- WebView owns its cookie store and internal navigation stack. Room stores only the sanitized current URL/title/tab metadata. Back/Forward flags are reset when a Browser screen is restored because the WebView history stack is not serialized.
+- DataStore preference `browser.search_provider` defaults to `GOOGLE`; `DUCKDUCKGO` is the configurable alternative exposed in Browser Settings.
 
 ## 3. Indexes and constraints
 

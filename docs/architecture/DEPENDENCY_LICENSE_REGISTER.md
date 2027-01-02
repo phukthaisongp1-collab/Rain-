@@ -77,6 +77,7 @@ Versions were checked against official release documentation on 2027-01-01. Thes
 | Lifecycle | 2.10.0 | Stable release compatible with compileSdk 36 |
 | Navigation Compose | 2.9.8 | Stable release compatible with compileSdk 36 |
 | Coroutines | 1.11.0 | Kotlin coroutine runtime/test baseline |
+| AndroidX SQLite framework | 2.7.1 | Implements Room 3 AndroidSQLiteDriver using Android framework SQLite; Apache-2.0; exact artifact `androidx.sqlite:sqlite-framework` |
 
 Official references:
 - Android Gradle Plugin release and Gradle/JDK compatibility: https://developer.android.com/build/releases/about-agp and https://developer.android.com/build/releases/agp-9-4-0-release-notes
@@ -128,3 +129,11 @@ CI validation is pending; the pinned dependency is not declared fully verified u
 - Build success does not close the dependency license/provenance gate. Exact license identifiers, upstream license URLs, NOTICE/COPYING obligations, transitive dependency review and a generated SBOM/license report remain outstanding for the selected dependency set.
 - The CI exclusion patterns were expanded to include additional common analytics, crash-reporting, attribution and install-referrer artifacts. These automated scans are defense-in-depth, not a substitute for the required complete dependency/license inventory.
 - Official compatibility references: https://developer.android.com/build/releases/agp-9-4-0-release-notes ; https://kotlinlang.org/docs/gradle-configure-project.html ; https://kotlinlang.org/docs/whatsnew25.html.
+
+
+## 11. WO-03 Room driver addition (2027-01-02)
+
+- Added `androidx.sqlite:sqlite-framework:2.7.1` for Room 3's `AndroidSQLiteDriver`. The driver uses Android framework SQLite; no custom native SQLite binary was added.
+- Room remains pinned to `androidx.room3:room3-runtime:3.0.3` and `androidx.room3:room3-compiler:3.0.3` via KSP.
+- Official references: https://developer.android.com/jetpack/androidx/releases/room3 and https://developer.android.com/jetpack/androidx/releases/sqlite.
+- The artifact/version is recorded for dependency traceability. Full transitive license, NOTICE, security advisory and SBOM review remains open under WO-09.

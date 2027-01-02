@@ -1,6 +1,6 @@
 # RAIN Core Contracts
 
-**Status:** R4 specification  
+**Status:** R4 contract baseline; WO-03 additive Browser contract update 2027-01-02  
 **Owner:** :core contract authority  
 **Rule:** Pure Kotlin/JVM types only. No Android View, Context, Uri, WebView, Room entity, provider implementation or feature-package import.
 
@@ -119,8 +119,10 @@ data class MediaCandidate(
 
 interface BrowserGateway {
     val tabs: kotlinx.coroutines.flow.StateFlow<List<BrowserTab>>
+    suspend fun createTab(): AppResult<BrowserTabId>
     suspend fun open(url: SafeUrl, selectNewTab: Boolean): AppResult<BrowserTabId>
     suspend fun navigate(tabId: BrowserTabId, url: SafeUrl): AppResult<Unit>
+    suspend fun goHome(tabId: BrowserTabId): AppResult<Unit>
     suspend fun goBack(tabId: BrowserTabId): AppResult<Unit>
     suspend fun goForward(tabId: BrowserTabId): AppResult<Unit>
     suspend fun reload(tabId: BrowserTabId): AppResult<Unit>
@@ -130,7 +132,9 @@ interface BrowserGateway {
     fun observeHistory(): kotlinx.coroutines.flow.Flow<List<BrowserVisit>>
     fun observeBookmarks(): kotlinx.coroutines.flow.Flow<List<Bookmark>>
     suspend fun addBookmark(bookmark: Bookmark): AppResult<Unit>
+    suspend fun updateBookmark(bookmark: Bookmark): AppResult<Unit>
     suspend fun removeBookmark(bookmarkId: String): AppResult<Unit>
+    suspend fun removeHistory(visitId: String): AppResult<Unit>
     suspend fun clearHistory(): AppResult<Unit>
 }
 
@@ -139,7 +143,7 @@ interface BrowserMediaDetector {
 }
 ```
 
-BrowserGateway never exposes the WebView instance or WebView cookies. UI-specific browser callbacks remain in the browser feature adapter.
+BrowserGateway never exposes the WebView instance or WebView cookies. UI-specific browser callbacks remain in the browser feature adapter. BrowserResourceSignal and MediaCandidate carry only URL/MIME/type/time metadata; no request headers are part of the Core contract. Live signed URLs are in-memory signals only and must be sanitized before any Room persistence.
 
 ## 4. Provider and discovery contracts
 
