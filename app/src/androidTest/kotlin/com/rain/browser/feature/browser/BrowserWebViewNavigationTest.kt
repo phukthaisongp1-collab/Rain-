@@ -1,7 +1,6 @@
 package com.rain.browser.feature.browser
 
 import android.net.Uri
-import android.view.ViewGroup
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import androidx.test.core.app.ActivityScenario
@@ -131,18 +130,37 @@ class BrowserWebViewNavigationTest {
             }
             awaitExpectedPage()
 
-            scenario.onActivity { hostActivity ->
-                expect("/page-one")
+            // Request recovery, then let Compose dispose the old AndroidView by
+            // switching tabs. Returning to the original tab must create and own
+            // the replacement WebView through BrowserScreen's normal factory.
+            instrumentation.runOnMainSync {
                 controller.recover(tabId.value, firstUrl)
-                val restoredView = controller.getOrCreate(tabId.value, hostActivity, null)
-                if (restoredView.parent == null) {
-                    hostActivity.addContentView(
-                        restoredView,
-                        ViewGroup.LayoutParams(1, 1)
-                    )
+            }
+            val temporaryTabId = runBlocking {
+                (gateway.createTab() as AppResult.Success).value
+            }
+            instrumentation.waitForIdleSync()
+            runBlocking {
+                val selected = gateway.selectTab(tabId)
+                assertTrue("Original tab could not be reselected", selected is AppResult.Success)
+            }
+            instrumentation.waitForIdleSync()
+
+            val restoredPath = AtomicReference<String?>()
+            val restored = CountDownLatch(1)
+            instrumentation.runOnMainSync {
+                val restoredView = controller.getOrCreate(tabId.value, activity, null)
+                restoredView.evaluateJavascript("window.location.pathname") { value ->
+                    restoredPath.set(value)
+                    restored.countDown()
                 }
             }
-            awaitExpectedPage()
+            assertTrue("Replacement WebView did not become ready", restored.await(20, TimeUnit.SECONDS))
+            assertTrue(
+                "Replacement WebView did not restore the expected page: ${restoredPath.get()}",
+                restoredPath.get() == "\"/page-one\""
+            )
+            runBlocking { gateway.closeTab(temporaryTabId) }
         } finally {
             val controller = controllerRef.get()
             val tabId = tabIdRef.get()
