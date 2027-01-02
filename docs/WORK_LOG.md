@@ -1338,3 +1338,30 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 **Current status**
 - WO-03 remains **In progress** pending the CI run for the exact source head above.
 - No official APK/release was created or published.
+
+## 64. WO-03 — API 35 test exposes Browser restore/selection race; make navigation fixture deterministic (2027-01-02, Asia/Bangkok)
+
+**CI #88 evidence**
+- Run: `53290917760`, URL: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53290917760.
+- Tested source head: `f1e1f1383fa753113d704aa8e3cc7fbf05f8ef76`; workflow used Android API 35.
+- Build, unit tests, Core checks, Android instrumentation compilation, manifest/dependency monetization scans, helper syntax validation, emulator readiness, clean install/launch and APK metadata passed.
+- Connected instrumentation executed 10 tests: 9 passed and 1 failed. The WebView navigation test failed at its first `/page-one` navigation because no page-finished callback arrived within the timeout. Unlike API 36 runs #84/#86, this API 35 run did not report a native SIGTRAP.
+- Artifact ID: `18463956729`; SHA-256: `fca9c93000ae4497cda899228484795bed3178da7c6f56515d6a70db9046bd79`.
+- Failure was `BrowserWebViewNavigationTest.kt:109`, called from `awaitExpectedPage()`. Other Browser persistence, tab lifecycle, SAF, WebView security and navigation UI tests passed.
+
+**Root-cause finding**
+- `MainActivity` starts `BrowserScreen`, whose `LaunchedEffect(Unit)` asynchronously calls `gateway.restoreRecentTabs()`. The instrumentation test previously created its own tab immediately after Activity launch without waiting for that restore operation or verifying that its test tab became the selected tab.
+- The restore and test tab-creation coroutines could race. The test could issue navigation against a tab before BrowserScreen had selected/rendered its AndroidView, so the test's page-finished listener was never called for the expected page.
+- This is a deterministic test setup race identified from the startup/selection ordering. The API 35 artifact does not prove a production navigation failure.
+
+**Correction**
+- Commit: `f7575857732bf6549b330b0e8c2f19708a9ce3ea`.
+- The navigation test now waits with a bounded timeout for initial BrowserGateway tab restoration to produce a selected tab, creates its test tab only after that condition, and then waits for the exact test tab to become selected before installing the listener and navigating.
+- This preserves all existing navigation, redirect, back/forward, reload and fresh-WebView restoration assertions.
+- The API 36 emulator baseline was restored in workflow commit `0e58e4b970505bc0566e317ca8ab1f6addf34e97`; the next run validates the deterministic fixture on the original API 36 target rather than using API 35 as a substitute.
+- The previous API 35 attempt is not an acceptance pass and must not be counted as such.
+
+**Current status**
+- WO-03 remains **In progress**. The next full CI run must pass all connected tests on API 36 with the screen-wide deferred teardown and deterministic tab-selection fixture.
+- API 36 provider SIGTRAP remains unresolved until the exact new run shows whether the lifecycle and startup-race corrections address it. Keep all tests enabled and inspect any new artifact/tombstone.
+- No official APK/release was created or published.
