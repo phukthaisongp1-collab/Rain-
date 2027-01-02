@@ -1113,3 +1113,36 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Inspect CI #77's actual step results, logs and artifact. Require stable Android system services, clean install, app launch/process checks, APK metadata and all connected instrumentation tests before closing WO-03.
 - Renderer process death is not forcibly simulated; actual download transfer remains WO-06; file chooser `MODE_SAVE` is intentionally unsupported; dependency license/provenance/SBOM clearance remains WO-09.
 - No official APK/release was created or published.
+
+
+## 53. WO-03 — CI #77 confirms emulator TCG/system_server instability; reduce image load and extend stability window (2027-01-02, Asia/Bangkok)
+
+**CI #77 result**
+- Run: `53244181573`, URL: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53244181573.
+- Tested source head: `90a32540fe5a917876e9f5087620b5536261012a`.
+- Passed: Gradle Wrapper verification, debug build, unit tests, Core checks, Android instrumentation Kotlin compilation, manifest monetization scan, runtime dependency scan and CI helper syntax validation.
+- The emulator passed the then-current three consecutive Package Manager/Activity Manager/Settings probes. APK installation subsequently failed with `Failure calling service package: Broken pipe (32)`.
+- Artifact ID `18445185131`, SHA-256 `0eb5fe673aa8f18b9eeb3aa204c11be3e23a25d9edfc212a2a3b659102299929`, was downloaded and inspected.
+
+**Root cause evidence**
+- Android `system_server` PID 626 was killed by Watchdog: `Blocked in handler on main thread (main) for 63s`; logcat records `*** GOODBYE!` followed by `DeadSystemException` in dependent processes.
+- The same log contains an ANR for `system_server`: `Input dispatching timed out (PointerEventDispatcher0 is not responding)`, plus several system application startup ANRs/timeouts. The CPU sample reported 100% total CPU with a high kernel share while system services were starting.
+- The system service probes passed shortly before the watchdog termination. Three checks over a short interval were therefore insufficient to establish sustained stability. The failure is in the Android emulator/system-server startup path; the RAIN APK was not installed and no RAIN process or connected instrumentation ran.
+- Historical CI #53127913268 confirms the hosted Linux VM has no hardware acceleration: the emulator runner reported `You're running a Linux VM where hardware acceleration is not available`. The workflow must use `ANDROID_I_WANT_MY_TCG=yes` to permit TCG software CPU emulation. The API 36 Google APIs image and Pixel 6 profile create a comparatively heavy startup workload under that software-emulated environment.
+
+**Corrective changes on main**
+- Commit `ed10fb9a306d13bc239b350082c6cde3c2d2cf1f` updates `.github/workflows/android-ci.yml` to use the API 36 AOSP `default` system image and `pixel_2` device profile. The Browser acceptance suite does not depend on Google Play Services; removing the unnecessary Google APIs image reduces background service startup load under TCG.
+- The same commit updates `ci/run_android_emulator.sh` to require 19 consecutive successful probes at five-second intervals (a 90-second stability window), after `sys.boot_completed=1`. Each round verifies Package Manager is exactly `: found`, Activity Manager is exactly `: found`, package listing returns a package row and Settings returns a numeric value. Each command is bounded by a timeout; the whole readiness phase is bounded at 600 seconds and fails with diagnostics rather than proceeding to install.
+- The 90-second window exceeds the 63–74 second Watchdog intervals observed in #76/#77. It is designed to catch a system_server that is initially responsive but then becomes blocked during service startup.
+- The gate does not retry a failed install, suppress service failures or count a broken Package Manager as a pass.
+
+**CI #78**
+- Run: `53245812017`, URL: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53245812017.
+- Source head: `ed10fb9a306d13bc239b350082c6cde3c2d2cf1f`.
+- Status at documentation time: queued. No build, emulator or instrumentation result is claimed yet.
+
+**Current status**
+- WO-03 remains **In progress**. Build/unit/instrumentation-source compilation are now passing, but no connected Android instrumentation has completed because the API 36 emulator system_server repeatedly died before installation.
+- Inspect #78 logs and artifacts. Do not close WO-03 until the AOSP emulator passes the sustained readiness gate, clean install/launch/process and APK metadata checks, and the connected instrumentation suite.
+- Renderer process death is not force-simulated; actual download transfer remains WO-06; file chooser `MODE_SAVE` remains intentionally unsupported; dependency license/provenance/SBOM clearance remains WO-09.
+- No official APK/release was created or published.
