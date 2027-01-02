@@ -9,6 +9,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.rain.browser.MainActivity
 import com.rain.browser.feature.browser.engine.BrowserWebViewController
+import com.rain.core.model.SafeUrl
+import com.rain.core.result.AppResult
+import kotlinx.coroutines.runBlocking
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.ServerSocket
@@ -28,12 +31,20 @@ class BrowserWebViewNavigationTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val scenario = ActivityScenario.launch(MainActivity::class.java)
         val server = LocalBrowserTestServer()
-        val controller = BrowserWebViewController()
+        val activityRef = AtomicReference<MainActivity>()
+        scenario.onActivity { activityRef.set(it) }
+        val activity = requireNotNull(activityRef.get())
+        val gateway = activity.browserGateway
+        val tabId = runBlocking {
+            (gateway.createTab() as AppResult.Success).value
+        }
+        instrumentation.waitForIdleSync()
+        val controller = activity.browserWebViewController
         val expectedPath = AtomicReference<String>("")
         val pageFinished = AtomicReference(CountDownLatch(1))
 
         instrumentation.runOnMainSync {
-            controller.setUiListener("navigation-test", object : BrowserWebViewController.UiListener {
+            controller.setUiListener(tabId.value, object : BrowserWebViewController.UiListener {
             override fun onPageStarted(url: String) = Unit
             override fun onPageFinished(
                 url: String,
@@ -78,48 +89,53 @@ class BrowserWebViewNavigationTest {
             val redirectUrl = server.url("/redirect")
 
             scenario.onActivity { activity ->
-                val view = controller.getOrCreate("navigation-test", activity, null)
-                activity.addContentView(view, ViewGroup.LayoutParams(1, 1))
                 expect("/page-one")
-                view.loadUrl(firstUrl)
+            }
+            runBlocking {
+                val safeUrl = (SafeUrl.parse(firstUrl) as AppResult.Success).value
+                gateway.navigate(tabId, safeUrl)
             }
             awaitExpectedPage()
 
-            instrumentation.runOnMainSync {
-                expect("/page-two")
-                controller.loadUrl("navigation-test", redirectUrl)
             }
+            awaitExpectedPage()
+
+            instrumentation.runOnMainSync { expect("/page-two") }
+            controller.loadUrl(tabId.value, redirectUrl)
             awaitExpectedPage()
 
             instrumentation.runOnMainSync {
                 expect("/page-one")
-                assertTrue(controller.goBack("navigation-test"))
+                assertTrue(controller.goBack(tabId.value))
             }
             awaitExpectedPage()
 
             instrumentation.runOnMainSync {
                 expect("/page-two")
-                assertTrue(controller.goForward("navigation-test"))
+                assertTrue(controller.goForward(tabId.value))
             }
             awaitExpectedPage()
 
             instrumentation.runOnMainSync {
                 expect("/page-two")
-                assertTrue(controller.reload("navigation-test"))
+                assertTrue(controller.reload(tabId.value))
             }
             awaitExpectedPage()
 
             scenario.onActivity { activity ->
                 expect("/page-one")
-                controller.recover("navigation-test", firstUrl)
-                val restoredView = controller.getOrCreate("navigation-test", activity, null)
+                controller.recover(tabId.value, firstUrl)
+                val restoredView = controller.getOrCreate(tabId.value, activity, null)
                 if (restoredView.parent == null) {
                     activity.addContentView(restoredView, ViewGroup.LayoutParams(1, 1))
                 }
             }
             awaitExpectedPage()
         } finally {
-            instrumentation.runOnMainSync { controller.releaseAll() }
+            instrumentation.runOnMainSync {
+                controller.setUiListener(tabId.value, null)
+                controller.destroyTab(tabId.value)
+            }
             scenario.close()
             server.close()
         }

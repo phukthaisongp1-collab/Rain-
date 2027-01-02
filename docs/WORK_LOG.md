@@ -1176,3 +1176,23 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Next gate: run the full build and API 36 connected instrumentation suite, inspect XML/logcat again, and keep WO-03 In progress unless every acceptance criterion passes.
 - Known WO-03 limitations remain explicit: browser download transfer is WO-06; `MODE_SAVE` is rejected until a safe save-document workflow exists; real OS renderer death is not force-simulated.
 - No official APK/release was created or published.
+
+
+## 56. WO-03 — CI #80 isolates the remaining WebView test failure and removes duplicate controller fixture (2027-01-02, Asia/Bangkok)
+
+**CI #80 evidence**
+- Run: `53250143210`, URL: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53250143210.
+- Source tested: `c17aedc306b769bcd6fe5756a541779edf90bc86`.
+- Passed: Gradle Wrapper verification, debug build, app unit tests, Core checks, Android instrumentation Kotlin compilation, merged-manifest monetization scan, runtime dependency exclusion scan, helper-script syntax validation, API 36 emulator readiness, clean APK install, MainActivity launch/process detection and APK metadata assertions.
+- Connected instrumentation XML reports 8 tests, 1 failure and 0 errors. Seven tests passed: database recreation, four SAF file-chooser cases, BrowserGateway tab/history/bookmark lifecycle and persisted search-provider selection.
+- The only failure was `BrowserWebViewNavigationTest.webViewSupportsRedirectBackForwardReloadAndFreshRendererRestore` (61.329 seconds). Its per-test logcat records the RAIN process (PID 3566) terminating with `SIGTRAP` in `/product/app/webview/webview.apk!libwebviewchromium.so`. The tombstone contains a single unsymbolicated native frame, so it does not establish the underlying Chromium or application cause.
+
+**Source-level isolation finding**
+- The failing test launched `MainActivity`, whose BrowserScreen owns the Hilt-injected singleton `BrowserWebViewController`, and then independently instantiated another `BrowserWebViewController` and created a second WebView in the same Activity. This test fixture exercised two independent WebView controllers in one host and did not represent the application's normal composition.
+- The correction uses the controller injected into the launched MainActivity and creates its test tab through the real BrowserGateway. The navigation assertions remain: local redirect, back, forward, reload and explicit fresh-WebView restoration. No assertion is removed or weakened.
+- This is a reasoned fixture-isolation correction. It is not yet a proven fix for the native trap; only the next connected run can establish that.
+
+**Validation and handoff**
+- The test-source correction and this evidence record are committed together on `main`.
+- The next CI run must pass the connected suite and produce an XML report with zero failures. If the native trap remains, inspect the new per-test logcat/tombstone and continue root-cause analysis rather than retrying unchanged code.
+- WO-03 remains **In progress**. No full acceptance or official release is claimed.

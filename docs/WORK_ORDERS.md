@@ -114,6 +114,23 @@
 - No cookie/session data crosses into extractor/download contracts.
 - Unsafe URL schemes and hostile intents are rejected.
 
+**Latest runtime evidence — CI #80**
+- Run: `53250143210`, URL: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53250143210.
+- Build, app unit tests, Core checks, Android instrumentation Kotlin compilation, manifest/dependency monetization scans, helper-script validation, API 36 emulator readiness, clean install, MainActivity launch, process detection and APK metadata checks passed.
+- Connected instrumentation executed 8 tests: 7 passed and 1 failed. The sole failure was `BrowserWebViewNavigationTest.webViewSupportsRedirectBackForwardReloadAndFreshRendererRestore`.
+- The test logcat records the RAIN process terminating with native `SIGTRAP` in `libwebviewchromium.so` while the test had launched `MainActivity` and separately instantiated a second `BrowserWebViewController`/WebView. The tombstone contains one unsymbolicated Chromium frame; it does not prove a specific Chromium or application defect.
+- The other 7 connected tests passed, including database recreation, tab/history/bookmark lifecycle, persisted search provider and SAF picker/URI checks.
+
+**Corrective action**
+- Replace the test's independently constructed controller with the controller injected into the launched `MainActivity`; create the test tab through the real `BrowserGateway`. This removes the test-only second controller/WebView and exercises the app's actual singleton controller and composition lifecycle.
+- Keep the redirect/back/forward/reload/fresh-WebView assertions intact. This is a test-fixture isolation correction, not a relaxation of the Browser acceptance criteria.
+- Re-run connected instrumentation only after the source and documentation update is committed. If the native crash persists, investigate the new artifact/tombstone; do not infer a root cause from the one-frame stack.
+
+**Current status**
+- WO-03 remains **In progress**. CI #80 is failed because of the one native WebView test failure; it is not a full acceptance pass.
+- Download transfer remains WO-06; file chooser `MODE_SAVE` remains unsupported by design; real OS renderer-death recovery is not yet force-simulated; dependency provenance/license/SBOM remains WO-09.
+- No official APK/release was created or published.
+
 ## WO-04 — Provider/extractor framework
 
 **Tasks**
