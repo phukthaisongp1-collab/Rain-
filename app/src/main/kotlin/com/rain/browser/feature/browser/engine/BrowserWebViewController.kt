@@ -194,10 +194,8 @@ class BrowserWebViewController @Inject constructor() {
         lastKnownUrls.clear()
         viewContexts.clear()
         rendererRecoveryAttempts.clear()
-        webViews.values.toList().forEach(::destroyView)
+        webViews.values.toList().forEach(::retireView)
         webViews.clear()
-        pendingDestroyViews.toList().forEach(::destroyView)
-        pendingDestroyViews.clear()
     }
 
     fun onViewReleased(view: WebView) {
