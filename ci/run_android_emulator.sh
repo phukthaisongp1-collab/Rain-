@@ -29,25 +29,52 @@ on_exit() {
 trap on_exit EXIT
 
 wait_for_emulator_ready() {
-  local deadline=$((SECONDS + 180))
+  local deadline=$((SECONDS + 600))
   local device_state=""
   local boot_completed=""
+  local package_service=""
+  local activity_service=""
+  local package_probe=""
+  local settings_value=""
+  local stable_checks=0
+  local last_failure="Android system services are not ready."
 
   while (( SECONDS < deadline )); do
-    device_state="$(adb get-state 2>/dev/null || true)"
+    device_state="$(timeout 15s adb get-state 2>/dev/null || true)"
     if [[ "$device_state" == "device" ]]; then
-      boot_completed="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+      boot_completed="$(timeout 15s adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
       if [[ "$boot_completed" == "1" ]]; then
-        echo "Android emulator is online and boot completed."
-        return 0
+        package_service="$(timeout 15s adb shell service check package 2>&1 || true)"
+        activity_service="$(timeout 15s adb shell service check activity 2>&1 || true)"
+        package_probe="$(timeout 20s adb shell cmd package list packages 2>&1 || true)"
+        settings_value="$(timeout 15s adb shell settings get system screen_off_timeout 2>&1 || true)"
+
+        if [[ "$package_service" == *"found"* ]] &&
+          [[ "$activity_service" == *"found"* ]] &&
+          grep -q '^package:' <<< "$package_probe" &&
+          [[ "$settings_value" =~ ^[0-9]+$ ]]; then
+          stable_checks=$((stable_checks + 1))
+          if (( stable_checks >= 3 )); then
+            echo "Android emulator is online; Package Manager, Activity Manager and Settings responded successfully in three consecutive probes."
+            return 0
+          fi
+        else
+          stable_checks=0
+          last_failure="system services unhealthy (package='$package_service', activity='$activity_service', package-list='$(head -c 120 "$package_probe")', settings='$settings_value')"
+        fi
+      else
+        stable_checks=0
+        last_failure="Android boot is incomplete (sys.boot_completed='${boot_completed:-empty}')."
       fi
     else
+      stable_checks=0
+      last_failure="ADB device state is '${device_state:-unavailable}'."
       adb reconnect device >/dev/null 2>&1 || true
     fi
-    sleep 3
+    sleep 5
   done
 
-  echo "Android emulator did not become online and boot-complete within 180 seconds (last state: ${device_state:-unavailable})." >&2
+  echo "Android emulator did not become system-service-ready within 600 seconds: $last_failure" >&2
   adb devices -l > "$DIAGNOSTICS_DIR/emulator-readiness-adb-devices.txt" 2>&1 || true
   return 1
 }
