@@ -20,6 +20,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.rain.browser.feature.browser.ui.BrowserScreen
 
 @Composable
 fun RainNavigation(
@@ -61,7 +62,11 @@ fun RainNavigation(
         ) {
             catalog.destinations.forEach { destination ->
                 composable(destination.route) {
-                    DestinationPlaceholder(destination = destination)
+                    if (destination == AppDestination.BROWSER) {
+                        BrowserScreen(modifier = Modifier.fillMaxSize())
+                    } else {
+                        DestinationPlaceholder(destination = destination)
+                    }
                 }
             }
         }
