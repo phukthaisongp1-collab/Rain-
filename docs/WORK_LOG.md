@@ -1237,3 +1237,25 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - The test uses tab switching to exercise Compose's actual view ownership/disposal/recreation path. It does not simulate an operating-system renderer process death; that remains a separately documented limitation.
 - CI was automatically triggered by the source commit. No build or connected-test result is claimed until the run completes and its XML/logcat are reviewed.
 - WO-03 remains **In progress**; the CI #82 native SIGTRAP is unresolved until a new connected run passes.
+
+
+## 60. WO-03 — CI #83 failed during emulator system-service readiness (2027-01-02, Asia/Bangkok)
+
+**CI evidence**
+- Run: `53275944359`, URL: https://github.com/phukthaisongp1-collab/Rain-/actions/runs/53275944359.
+- Tested source head: `8a11b6f80425c305327ec810490e352ad89c3c26`.
+- Passed before emulator runtime: Gradle Wrapper verification, debug build, app unit tests, Core checks, instrumentation Kotlin compilation, merged-manifest monetization scan, runtime dependency exclusion scan and CI helper syntax validation.
+- The emulator booted, but Android system services did not reach the sustained readiness gate. Artifact `18456254974` shows ADB still listed the emulator as online while Package Manager, Activity Manager and Window services were unavailable.
+- Logcat records Android Watchdog killing `system_server` at 09:18:20 because its main thread was blocked for 60 seconds in `ActivityManagerService.serviceDoneExecuting()`, waiting to acquire the ActivityManagerService lock from `ActivityThread.handleStopService()`. This is an emulator/system_server failure before clean app installation or connected instrumentation; no RAIN test ran in this CI attempt.
+- A secondary CI harness defect obscured the readiness failure: the diagnostic string ran `head -c 120 "$package_probe"` when the probe output was empty. Under `set -e`, this emitted `head: cannot open ''` and terminated the readiness loop before its configured 600-second deadline. The service failure itself is independently evidenced by the missing system services and Watchdog log.
+
+**Correction**
+- Updated `ci/run_android_emulator.sh` to format the captured probe using Bash substring expansion instead of invoking `head` on a possibly empty value. This keeps the diagnostic path safe and allows the readiness gate to continue to its defined deadline and report the last observed service state.
+- This is a CI harness robustness fix only. It does not claim to fix the emulator's system_server Watchdog failure or the previously observed WebView SIGTRAP.
+- The Compose-owned recovery test source from commit `8a11b6f...` has not been validated by connected instrumentation because the emulator failed before app install/test execution.
+
+**Current status / next actions**
+- WO-03 remains **In progress** and CI #83 is **failed**. No connected-test result exists for the Compose-owned recovery test in this run.
+- Next CI must confirm the fixed readiness loop no longer exits on an empty diagnostic value. If system_server is killed again, inspect the complete Watchdog trace and emulator resource/runtime configuration; do not classify it as an app test failure.
+- Once the emulator remains stable, verify clean install/launch and run the full connected suite; then inspect XML/logcat for the WebView recovery test. Do not weaken assertions or claim renderer-process-death coverage from the tab-switch recreation test.
+- No official APK/release was created or published.

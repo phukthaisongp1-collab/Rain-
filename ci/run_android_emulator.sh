@@ -60,7 +60,8 @@ wait_for_emulator_ready() {
           fi
         else
           stable_checks=0
-          last_failure="system services unhealthy (package='$package_service', activity='$activity_service', package-list='$(head -c 120 "$package_probe")', settings='$settings_value')"
+          package_probe_summary="${package_probe:0:120}"
+          last_failure="system services unhealthy (package='$package_service', activity='$activity_service', package-list='$package_probe_summary', settings='$settings_value')"
         fi
       else
         stable_checks=0
