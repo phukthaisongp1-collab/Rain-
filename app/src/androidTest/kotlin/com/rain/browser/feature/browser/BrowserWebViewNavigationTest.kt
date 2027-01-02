@@ -19,7 +19,9 @@ import java.net.URI
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -53,10 +55,24 @@ class BrowserWebViewNavigationTest {
             scenario.onActivity { activity -> activityRef.set(activity) }
             val activity = requireNotNull(activityRef.get())
             val gateway = activity.browserGateway
+            runBlocking {
+                withTimeout(15_000) {
+                    gateway.tabs.first { tabs ->
+                        tabs.isNotEmpty() && tabs.any { it.isSelected }
+                    }
+                }
+            }
             val tabId = runBlocking {
                 (gateway.createTab() as AppResult.Success).value
             }
             tabIdRef.set(tabId)
+            runBlocking {
+                withTimeout(15_000) {
+                    gateway.tabs.first { tabs ->
+                        tabs.any { it.id == tabId && it.isSelected }
+                    }
+                }
+            }
             instrumentation.waitForIdleSync()
 
             val controller = activity.browserWebViewController
