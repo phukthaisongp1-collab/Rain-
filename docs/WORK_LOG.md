@@ -986,6 +986,7 @@ Do not claim the prototype analysis is already complete. Do not start implementa
 - Corrected the version-catalog coordinate while retaining Compose BOM version management. No Compose version was hardcoded or changed.
 - Added KSP `room.schemaLocation` configuration at `app/schemas` because the Room database exports its schema. Added that schema directory to the unconditional CI artifact upload so the generated schema can be inspected and committed as appropriate after the first successful KSP build.
 - Source/build/workflow correction commit: `232a23a3969049554bafcfc123ccf22cf1dd731c`.
+- CI #73 follow-up documentation commit: `1fd2c4d6051fe1fb0feffc2d66ab95fc710d4285`.
 
 **Current status**
 - This is a dependency-coordinate failure, not a Kotlin source compile failure and not an emulator/runtime failure.
